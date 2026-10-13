@@ -40,7 +40,7 @@ birthday widget that plays a full-screen animated "palmarés" sequence.
 | UI | Vanilla HTML/CSS/JS | Everything inline in `index.html`, no framework, no bundler |
 | Hosting | GitHub Pages | Serves `index.html` at the repo root; no CI workflow |
 | Backend | Google Apps Script Web App | Deployed externally; a **redacted reference copy** is mirrored in `apps-script/`. Called via `APPS_SCRIPT_URL` |
-| Database | Google Sheets | `SHEET_ID` is public-read via the `gviz/tq` CSV endpoint |
+| Database | Google Sheets | Private; read only through the Apps Script backend (`get_data`) |
 | Realtime-ish | Polling | The Cónclave polls every 4s for admins |
 | Notifications | Firebase Cloud Messaging | `firebase-messaging-sw.js` service worker |
 | Media | Imgur + Google Drive | Meetup cover photos and per-event Drive folders |
@@ -111,8 +111,8 @@ These values are hardcoded in `index.html` (see the top of the main `<script>`):
 ## External resources
 
 - **Google Sheet:** `161VeGFs7DuavtXRwt0QRgnoObuD-QeNDnfXnJvlESZE`. Tabs read by the frontend:
-  `Hoja 1`, `CULPOSOS`, `PREMIOS`. Managed by the backend: `COMENTARIOS`, `LEYES`,
-  `TOKENS`, `REPRODUCCIONES`, `WORDLE`.
+  `Hoja 1`, `CULPOSOS`, `PREMIOS` (read by the backend via `get_data`). Managed by the
+  backend: `COMENTARIOS`, `LEYES`, `TOKENS`, `REPRODUCCIONES`, `WORDLE`.
 - **Apps Script endpoint:** a `script.google.com/macros/s/.../exec` deployment, deployed as
   `USER_DEPLOYING` with access `ANYONE_ANONYMOUS`. Source mirrored (redacted) in `apps-script/`.
 - **Firebase project:** `la-culpa` (FCM sent server-side by the Apps Script)

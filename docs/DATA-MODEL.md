@@ -2,9 +2,9 @@
 
 The app has two kinds of storage:
 
-1. **Google Sheets** (`SHEET_ID`) — read directly over the public `gviz` CSV endpoint for
-   members, meetups, and awards. Read by `loadData` (index.html:1080), `login` (1052), and
-   `recargarJuntadas` (2538).
+1. **Google Sheets** (`SHEET_ID`) — **private**; read through the Apps Script backend via
+   the `get_data` / `verificar_email` actions for members, meetups, and awards. Used by
+   `loadData`, `login`, and `recargarJuntadas`.
 2. **Muro / leyes / conclave / reproducciones / tokens** — stored in additional sheets of
    the **same spreadsheet**, written and read through `APPS_SCRIPT_URL`. Layouts below are
    taken from the live backend source, mirrored (redacted) in `apps-script/Asistencia.js`.

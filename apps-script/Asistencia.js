@@ -30,6 +30,33 @@ function normId(id) {
 }
 function getIdFila(row) { return normId(row[8]) || normId(row[0]); }
 
+// Lee una hoja privada con las credenciales del dueño y la devuelve como
+// array de objetos { header: valor }, usando los valores mostrados.
+function sheetAObjetos_(ss, nombre) {
+  const sh = ss.getSheetByName(nombre);
+  if (!sh) return [];
+  const rango = sh.getDataRange();
+  const raw   = rango.getValues();
+  const disp  = rango.getDisplayValues();
+  const hdr   = disp[0] || [];
+  const out   = [];
+  for (let i = 1; i < disp.length; i++) {
+    const fila = disp[i];
+    if (!fila.some(c => c !== '')) continue;
+    const o = {};
+    hdr.forEach((h, j) => { o[h] = fila[j]; });
+    if (nombre === 'Hoja 1') {
+      const fi = hdr.indexOf('Fecha');
+      if (fi !== -1 && raw[i][fi] instanceof Date) {
+        o['Fecha'] = Utilities.formatDate(raw[i][fi], 'America/Argentina/Buenos_Aires', 'd/M/yyyy');
+      }
+      if (!o['Fecha'] && !o['Descripción'] && !o['Descripcion']) continue;
+    }
+    out.push(o);
+  }
+  return out;
+}
+
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
@@ -465,6 +492,24 @@ function doPost(e) {
         if (lastRow > 1) sheet.getRange(2, 5, lastRow - 1, 18).clearContent();
       }
       return ok({ mensaje: 'Cónclave reseteado' });
+    }
+
+    // ════════════════════════════════════════════════════════
+    // LECTURA DE HOJAS (para mantener la hoja privada)
+    // ════════════════════════════════════════════════════════
+    if (data.accion === 'get_data') {
+      return ok({
+        juntadas: sheetAObjetos_(ss, 'Hoja 1'),
+        culposos: sheetAObjetos_(ss, 'CULPOSOS'),
+        premios:  sheetAObjetos_(ss, 'PREMIOS'),
+      });
+    }
+
+    if (data.accion === 'verificar_email') {
+      const culposos = sheetAObjetos_(ss, 'CULPOSOS');
+      const email    = String(data.email || '').toLowerCase();
+      const autorizado = culposos.some(c => String(c.Email || '').toLowerCase() === email);
+      return ok({ autorizado });
     }
 
     // ════════════════════════════════════════════════════════

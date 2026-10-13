@@ -12,7 +12,8 @@ grep for the function name** since the file is edited by hand and numbers drift.
   with an `accion` field. A **redacted reference copy** is in `apps-script/` (see its
   README): do not `clasp push` it, and never commit the real secrets. The full contract is
   in `docs/BACKEND.md`.
-- Data comes from a **public Google Sheet** via the `gviz/tq?tqx=out:csv` endpoint.
+- Data comes from a **private Google Sheet**, read only through the Apps Script backend
+  (`get_data` / `verificar_email`).
 - The app is Spanish-language and full of inline styles and inline `onclick` handlers.
   Match that style; do not introduce modules, bundlers, or CSS files.
 - Validate changes manually (no test runner). See "Smoke test checklist" below.
@@ -109,8 +110,8 @@ or extend that wrapper.
 
 ## Backend contract rules
 
-- All calls are `fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify({ accion, ... }) })`
-  except the public CSV reads against the Sheet.
+- All calls are `fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify({ accion, ... }) })`.
+  There are no direct Sheet reads anymore (the spreadsheet is private).
 - Expected response shape is generally `{ success: boolean, error?: string, ...data }`.
 - `docs/BACKEND.md` has the full, real list of `accion` values and payloads (taken from the
   live source mirrored in `apps-script/`).

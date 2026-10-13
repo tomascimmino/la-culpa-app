@@ -1214,6 +1214,15 @@ window.juntadasAsistenteActivo = null;
         return isNaN(d.getTime()) ? null : d;
     }
 
+    // Ventana de confirmación: la juntada sigue abierta hasta las 00:00 del
+    // segundo día (día del evento + 24 h de gracia).
+    const HORAS_GRACIA_JUNTADA = 24;
+    function ventanaConfirmacionCerrada(fechaJ) {
+        if (!fechaJ) return true;
+        const finDia = new Date(fechaJ); finDia.setDate(finDia.getDate() + 1);
+        return Date.now() > finDia.getTime() + HORAS_GRACIA_JUNTADA * 3600 * 1000;
+    }
+
     // ── VERIFICAR SI SE PUEDE CONFIRMAR JUNTADA ─────────────────
 // ── VERIFICAR SI SE PUEDE CONFIRMAR JUNTADA ─────────────────
 function puedeConfirmarJuntada(j) {
@@ -1245,18 +1254,16 @@ function puedeConfirmarJuntada(j) {
     function esConfirmadoNegativo(val) { return val === 'FALSE' || val === '✗' || val === '2' || val === 2; }
   function estaConfirmado(val)       { return esConfirmadoPositivo(val) || esConfirmadoNegativo(val); }
    function calcularRacha(nombre) {
-        const hoy = new Date(); hoy.setHours(0,0,0,0);
         const pasadas = juntadasData
-            .filter(j => { if (!j.Fecha) return false; const f = parseFecha(j.Fecha); return f && f < hoy && tieneQuorum(j); })
+            .filter(j => { if (!j.Fecha) return false; const f = parseFecha(j.Fecha); return f && ventanaConfirmacionCerrada(f) && tieneQuorum(j); })
             .sort((a,b) => parseFecha(b.Fecha) - parseFecha(a.Fecha));
         let racha = 0;
         for (const j of pasadas) { if (esConfirmadoPositivo(j[nombre])) racha++; else break; }
         return racha;
     }
     function calcularRachaHistorica(nombre) {
-        const hoy = new Date(); hoy.setHours(0,0,0,0);
         const pasadas = juntadasData
-            .filter(j => { if (!j.Fecha) return false; const f = parseFecha(j.Fecha); return f && f < hoy && tieneQuorum(j); })
+            .filter(j => { if (!j.Fecha) return false; const f = parseFecha(j.Fecha); return f && ventanaConfirmacionCerrada(f) && tieneQuorum(j); })
             .sort((a,b) => parseFecha(a.Fecha) - parseFecha(b.Fecha));
         let maxRacha = 0, rachaActual = 0;
         for (const j of pasadas) {
@@ -1271,9 +1278,10 @@ function puedeConfirmarJuntada(j) {
         const errorMsg = document.getElementById('errorMessage');
         if (!email || !email.includes('@')) { errorMsg.textContent = 'Por favor ingresá un email válido'; return; }
         try {
-            const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=CULPOSOS`);
-            const temp = parseCSV(await r.text());
-            if (!temp.some(c => c.Email && c.Email.toLowerCase() === email)) {
+            const r = await fetch(APPS_SCRIPT_URL, { method:'POST', body:JSON.stringify({ accion:'verificar_email', email }) });
+            const res = await r.json();
+            if (!res.success) throw new Error(res.error || 'Error del servidor');
+            if (!res.autorizado) {
                 errorMsg.textContent = '❌ Email no autorizado. Solo culposos pueden entrar.'; return;
             }
         } catch { errorMsg.textContent = 'Error conectando con el servidor. Intentá de nuevo.'; return; }
@@ -1296,15 +1304,13 @@ function puedeConfirmarJuntada(j) {
 
     async function loadData() {
         try {
-            const [jR, cR, pR] = await Promise.all([
-                fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Hoja%201`),
-                fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=CULPOSOS`),
-                fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=PREMIOS`)
-            ]);
-            juntadasData = parseCSV(await jR.text());        
-            culpososData = parseCSV(await cR.text());
+            const r = await fetch(APPS_SCRIPT_URL, { method:'POST', body:JSON.stringify({ accion:'get_data' }) });
+            const res = await r.json();
+            if (!res.success) throw new Error(res.error || 'get_data');
+            juntadasData = res.juntadas || [];
+            culpososData = res.culposos || [];
 window.culpososData = culpososData;
-            premiosData  = parseCSV(await pR.text());
+            premiosData  = res.premios || [];
             window.premiosData = premiosData;
             await cargarInteraccionesJuntadas();
             window.juntadasMesActivo = null;
@@ -1316,7 +1322,9 @@ window.juntadasAsistenteActivo = null;
     }
 
   function parseCSV(csv) {
-    csv = csv.replace(/^\ufeff/, '');
+    if (typeof csv !== 'string') return [];
+    csv = csv.replace(/^\ufeff/, '').trim();
+    if (!csv || csv.startsWith('<')) return [];
     const lines = [];
     let cur = '', inQ = false;
     for (let i = 0; i < csv.length; i++) {
@@ -1423,7 +1431,7 @@ function avHTML(nombre) {
     if (!f) return;
     
     const tieneFoto = j['Foto Juntada'] || j['Foto juntada'];
-    const esRealizada = (tieneFoto || f < hoy);
+    const esRealizada = (tieneFoto || ventanaConfirmacionCerrada(f));
     
     if (esRealizada && tieneQuorum(j)) {
         juntadasPasadas.push(j);
@@ -1431,7 +1439,7 @@ function avHTML(nombre) {
     } else if (esRealizada && !tieneQuorum(j)) {
         j._informal = true;
         juntadasPasadas.push(j); // aparece en feed, no cuenta
-    } else if (!tieneFoto && f >= hoy) {
+    } else if (!esRealizada) {
         juntadasFuturas.push({ j, i });
     }
 });
@@ -2333,7 +2341,7 @@ const col = (p => p>=90?'#4CAF50':p>=75?'#8BC34A':p>=60?'#FFD700':p>=45?'#FF9800
     const tieneFoto = j['Foto Juntada'] || j['Foto juntada'];
     
     // Incluir si tiene foto (y quorum) o si la fecha ya pasó (y quorum)
-    return (tieneFoto && tieneQuorum(j)) || (f < hoy && tieneQuorum(j));
+    return (tieneFoto && tieneQuorum(j)) || (ventanaConfirmacionCerrada(f) && tieneQuorum(j));
 }).slice().sort((a, b) => parseFecha(b.Fecha) - parseFecha(a.Fecha));
     let totalBannerHTML = '';
     if (nombreUsuario && pasadas.length > 0) {
@@ -2668,8 +2676,12 @@ const col = (p => p>=90?'#4CAF50':p>=75?'#8BC34A':p>=60?'#FFD700':p>=45?'#FF9800
     }
 
     async function recargarJuntadas() {
-        const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Hoja%201`);
-        juntadasData = parseCSV(await r.text());
+        try {
+            const r = await fetch(APPS_SCRIPT_URL, { method:'POST', body:JSON.stringify({ accion:'get_data' }) });
+            const res = await r.json();
+            if (!res.success) throw new Error(res.error || 'get_data');
+            juntadasData = res.juntadas || [];
+        } catch(e) { console.error('Error recargando juntadas:', e); }
     }
 
     function abrirModalProponerJuntada() {
@@ -2957,11 +2969,10 @@ ${rachaCard}
     }
 
     function renderHostPanel(nombre) {
-        const hoy = new Date(); hoy.setHours(0,0,0,0);
         const hosteadas = juntadasData.filter(j => {
             if (!j.Host || !esHostDe(j.Host, nombre) || !j.Fecha) return false;
             const f = parseFecha(j.Fecha);
-            return f && f < hoy && tieneQuorum(j);
+            return f && ventanaConfirmacionCerrada(f) && tieneQuorum(j);
         });
         if (!hosteadas.length) return '';
         const cards = hosteadas.slice().reverse().map(j => {
@@ -3940,14 +3951,22 @@ function showTab(tabName, el) {
     async function initFirebase() {
         try {
             firebase.initializeApp(FIREBASE_CONFIG);
+            if (typeof firebase.messaging.isSupported === 'function' && !firebase.messaging.isSupported()) {
+                console.warn('Firebase Messaging no soportado en este navegador.');
+                return;
+            }
             messagingInstance = firebase.messaging();
-            messagingInstance.onMessage(payload => {
-                const { title, body } = payload.data || {};
-                if (title) showInAppNotification(title, body);
-            });
-            messagingInstance.onTokenRefresh(() => {
-                guardarTokenActual().catch(e => console.warn('Error refrescando token:', e));
-            });
+            if (typeof messagingInstance.onMessage === 'function') {
+                messagingInstance.onMessage(payload => {
+                    const { title, body } = payload.data || {};
+                    if (title) showInAppNotification(title, body);
+                });
+            }
+            if (typeof messagingInstance.onTokenRefresh === 'function') {
+                messagingInstance.onTokenRefresh(() => {
+                    guardarTokenActual().catch(e => console.warn('Error refrescando token:', e));
+                });
+            }
         } catch(e) { console.warn('Firebase init error:', e); }
        
     }

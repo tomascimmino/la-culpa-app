@@ -17,20 +17,21 @@ the FCM service worker and a static Google verification page.
 │  └─ floating widgets + Cónclave overlay                              │
 │                                                                      │
 │  firebase-messaging-sw.js  ← FCM background handler (service worker) │
-└───────────┬───────────────────────────────┬──────────────────────────┘
-            │                               │
-   public CSV reads                   JSON POST (accion)
-            │                               │
-            ▼                               ▼
-┌────────────────────────┐     ┌──────────────────────────────────────┐
-│ Google Sheets (gviz)   │     │ Google Apps Script Web App (/exec)    │
-│  Hoja 1 / CULPOSOS /   │◄────│  reads + writes: muro, juntadas,      │
-│  PREMIOS               │     │  leyes/cónclave, tokens, plays        │
-└────────────────────────┘     └──────────────────────────────────────┘
-            ▲
-            │ Google Drive API (read photos), Imgur (cover images)
-            │
-      Firebase Cloud Messaging → push notifications
+└────────────────────────────┬─────────────────────────────────────────┘
+                             │
+                     JSON POST (accion)
+                             │
+                             ▼
+                    ┌──────────────────────────────────────┐
+                    │ Google Apps Script Web App (/exec)    │
+                    │  reads + writes: Hoja 1 / CULPOSOS /  │
+┌──────────────────┐│  PREMIOS, muro, juntadas,             │
+│ Google Sheets    ││  leyes/cónclave, tokens, plays        │
+│   (PRIVATE)      ││                                      │
+└──────────────────┘└──────────────────────────────────────┘
+
+   Browser also talks to: Google Drive API (read photos), Imgur (cover images),
+   and Firebase Cloud Messaging (push notifications).
 ```
 
 There is no application server owned by this repo. The Apps Script project is external
@@ -101,12 +102,12 @@ See `AGENTS.md` for the full inventory.
 
 ### 3. Data access
 
-Two distinct paths:
+A single path now that the spreadsheet is private:
 
-- **Public sheet reads** — `https://docs.google.com/spreadsheets/d/<SHEET_ID>/gviz/tq?tqx=out:csv&sheet=<name>`
-  for `Hoja 1`, `CULPOSOS`, `PREMIOS`. No auth, no `accion`.
-- **Apps Script writes/reads** — `fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify({ accion, ... }) })`.
-  Used for the muro, juntadas mutations, leyes/cónclave, tokens, and play counts.
+- **Apps Script reads/writes** — `fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify({ accion, ... }) })`.
+  Used for the muro, juntadas reads/mutations, the base sheet data (`get_data`), login
+  (`verificar_email`), leyes/cónclave, tokens, and play counts. The backend opens the
+  Sheet with the owner's credentials, so the spreadsheet is not public.
 
 Google Drive photo listing uses the Drive v3 REST API with a public API key. Cover photos
 are hosted on Imgur.

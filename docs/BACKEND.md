@@ -54,11 +54,24 @@ Two important behaviors:
 | `REPRODUCCIONES` | Song play counts (`Canción`, `Count`, `Fecha`), created on demand |
 | `WORDLE` | Wordle results (backend-only; current frontend does not call it) |
 
-`PREMIOS` is **not** touched by the backend; the frontend reads it directly.
+`PREMIOS` is read by the backend through `get_data` (no writes).
 
 ---
 
 ## Action catalogue
+
+### Sheet reads (keeps the spreadsheet private)
+
+The frontend no longer reads the Sheet over the public `gviz` CSV endpoint. Reads go
+through the Apps Script web app, which opens the Sheet with the owner's credentials.
+
+| `accion` | Request | Behavior / response |
+| --- | --- | --- |
+| `get_data` | `{}` | Returns `{ success, juntadas, culposos, premios }`, each an array of `{ header: valor }` objects built from the sheets' displayed values. For `Hoja 1`, `Fecha` is normalized to `d/m/yyyy` and rows without `Fecha`/`Descripción` are dropped. |
+| `verificar_email` | `{ email }` | → `{ success, autorizado: bool }`. Used by the login screen so it never needs the full `CULPOSOS` list. |
+
+> Note: the web app is deployed `ANYONE_ANONYMOUS`, so these actions have no real
+> authentication — they only stop the spreadsheet from being publicly downloadable.
 
 ### Meetups (`Hoja 1`)
 
@@ -174,13 +187,10 @@ only shows a static Wordle summary post). Kept for a future/removed feature.
 > **TODO:** verify the actual installed triggers and their schedules in the Apps Script
 > editor (clock icon). They are project metadata and cannot be pulled with `clasp`.
 
-## Read-only Sheet endpoints (not Apps Script)
+## Read-only Sheet endpoints
 
-| What | Used by |
-| --- | --- |
-| `.../gviz/tq?tqx=out:csv&sheet=Hoja%201` | `loadData`, `recargarJuntadas` |
-| `.../gviz/tq?tqx=out:csv&sheet=CULPOSOS` | `loadData`, `login` |
-| `.../gviz/tq?tqx=out:csv&sheet=PREMIOS` | `loadData` |
+The spreadsheet is **private**. The frontend reads it via the `get_data` /
+`verificar_email` Apps Script actions above; there are no direct `gviz` reads anymore.
 
 ## Other external endpoints
 
