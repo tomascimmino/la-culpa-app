@@ -138,6 +138,31 @@ Also renders a Drive link per year from a hardcoded `driveLinks` map (2866):
 `2024` and `2025` folders. Note the year options and Drive map must be updated manually
 for new years.
 
+### Awards invitation (gala card)
+
+A full-screen formal invitation (`#invitacionAwards`) for the year-end ceremony. Content
+and date live in the `INVITACION_AWARDS` constant near `ADMIN_EMAIL` (currently **Martes
+8 de diciembre, 15:00, Gaona 2023, Edición IV**). The card has:
+
+- **Auto-open once per device**, after login/splash, keyed by
+  `localStorage.culpaInvitacionAwardsVista_v1`. Closing the card (✕, backdrop or `Esc`)
+  sets it.
+- **Permanent access** via the floating 🎟️ button (`#invFab`, bottom-left) and the banner
+  at the top of the Awards tab (`#invAwardsBanner`).
+- **Música**: al abrir la tarjeta suena una vez *La cola contra la pared* (`INVITACION_AWARDS.cancion`),
+  a volumen bajo, sin loop ni control de mute. Se corta al cerrar y pausa el player de Home.
+- **RSVP** reusing `abrirModalConfirmar()` on the meetup whose sheet date is 8/12 of the
+  event year. If that meetup isn't loaded yet it links to the Juntadas tab; in local
+  preview (`localhost` / `?invitacion=1`) a **demo meetup** is injected and the
+  confirmation is simulated, so the whole flow can be seen without writing to the sheet.
+
+**Feature flag:** `INVITACION_AWARDS.activa` is `false`, so regular users don't see it.
+In that state it only opens for `ADMIN_EMAIL` or with `?invitacion=1` (useful for local
+preview: `python3 -m http.server 8080` → `http://localhost:8080/?invitacion=1`). Both the
+admin and the `?invitacion=1` preview **ignore the "already seen" flag**, so the card opens
+every time; the preview also never persists it. Set `activa` to `true` to release it to
+everyone.
+
 ---
 
 ## 6. Calculator (Cuentas)

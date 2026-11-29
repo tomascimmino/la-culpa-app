@@ -411,6 +411,257 @@ body {
     50%      { opacity: 0.5; }
 }
 
+/* ===== INVITACIÓN LA CULPA AWARDS ===== */
+.inv-overlay {
+    position: fixed; inset: 0; z-index: 10050;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 22px 14px; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    background:
+        radial-gradient(ellipse 90% 45% at 50% 0%, rgba(200,168,48,0.13) 0%, transparent 62%),
+        radial-gradient(ellipse 90% 50% at 50% 105%, rgba(107,45,145,0.22) 0%, transparent 66%),
+        rgba(4,3,2,0.93);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    animation: invFade 0.45s ease both;
+}
+@keyframes invFade { from { opacity: 0; } to { opacity: 1; } }
+
+.inv-card {
+    position: relative; width: 100%; max-width: 420px; margin: auto;
+    padding: clamp(30px, 8vw, 46px) clamp(20px, 6.5vw, 36px);
+    text-align: center; overflow: hidden; outline: none;
+    border: 1px solid rgba(200,168,48,0.55); border-radius: 5px;
+    background:
+        radial-gradient(ellipse 130% 60% at 50% -12%, rgba(200,168,48,0.15) 0%, transparent 62%),
+        radial-gradient(ellipse 85% 50% at 50% 112%, rgba(107,45,145,0.18) 0%, transparent 62%),
+        linear-gradient(165deg, #1c1409 0%, #0e0a06 46%, #060403 100%);
+    box-shadow:
+        0 0 0 1px rgba(0,0,0,0.85),
+        0 0 55px rgba(200,168,48,0.13),
+        0 30px 80px rgba(0,0,0,0.92),
+        inset 0 0 70px rgba(200,168,48,0.05);
+    animation: invCardIn 0.95s cubic-bezier(0.2,0.8,0.3,1) both;
+}
+@keyframes invCardIn {
+    from { opacity: 0; transform: translateY(26px) scale(0.94); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.inv-frame {
+    position: absolute; inset: 9px; border: 1px solid rgba(200,168,48,0.22);
+    border-radius: 2px; pointer-events: none;
+}
+.inv-orn {
+    position: absolute; z-index: 1; font-size: 10px; line-height: 1;
+    color: rgba(200,168,48,0.75); text-shadow: 0 0 9px rgba(200,168,48,0.6);
+    pointer-events: none; animation: invOrnPulse 3.2s ease-in-out infinite;
+}
+.inv-orn.tl { top: 13px; left: 13px; }
+.inv-orn.tr { top: 13px; right: 13px; }
+.inv-orn.bl { bottom: 13px; left: 13px; }
+.inv-orn.br { bottom: 13px; right: 13px; }
+@keyframes invOrnPulse {
+    0%, 100% { opacity: 0.45; transform: scale(0.9); }
+    50%      { opacity: 1;    transform: scale(1.12); }
+}
+
+.inv-x {
+    position: absolute; top: 9px; right: 9px; z-index: 2;
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.25); border: 1px solid rgba(200,168,48,0.28);
+    color: rgba(200,168,48,0.85); font-size: 14px; cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.inv-x:hover { color: var(--gold-bright); border-color: rgba(200,168,48,0.6); background: rgba(200,168,48,0.12); }
+
+.inv-seal {
+    width: 62px; height: 62px; margin: 0 auto 18px; border-radius: 50%;
+    background:
+        url('https://i.imgur.com/czObXpX.png') center/76% no-repeat,
+        radial-gradient(circle at 35% 30%, #3b270f 0%, #0b0704 74%);
+    border: 1px solid rgba(200,168,48,0.55);
+    box-shadow: 0 0 0 4px rgba(200,168,48,0.07), 0 0 26px rgba(200,168,48,0.25), inset 0 0 18px rgba(0,0,0,0.8);
+    animation: invSealIn 1.1s cubic-bezier(0.2,0.8,0.3,1) both;
+}
+@keyframes invSealIn {
+    0%   { opacity: 0; transform: scale(0.4) rotate(-28deg); }
+    60%  { opacity: 1; transform: scale(1.08) rotate(3deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.inv-eyebrow {
+    font-family: var(--font-serif); font-size: 10px; letter-spacing: 7px;
+    text-transform: uppercase; color: var(--gold); padding-left: 7px;
+}
+.inv-hosts {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+    gap: 9px; margin-top: 9px;
+    font-family: var(--font-serif); font-size: 10px; letter-spacing: 3px;
+    color: rgba(200,168,48,0.72);
+}
+.inv-hosts span { white-space: nowrap; }
+.inv-hosts i { font-style: normal; font-size: 7px; color: rgba(200,168,48,0.45); }
+
+.inv-lead {
+    margin-top: 24px; font-family: var(--font-body); font-style: italic;
+    font-size: 14px; line-height: 1.65; color: var(--text-dim);
+}
+
+.inv-title {
+    margin-top: 7px; font-family: var(--font-display);
+    font-size: clamp(23px, 6.4vw, 30px); line-height: 1.15; letter-spacing: 1px;
+    background: linear-gradient(100deg, #FFE566 0%, #C8A830 24%, #FFF3B0 50%, #C8A830 76%, #FFE566 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 14px rgba(200,168,48,0.35));
+    animation: invShimmer 7s linear infinite;
+}
+@keyframes invShimmer { to { background-position: 200% center; } }
+
+.inv-edition {
+    margin-top: 9px; font-family: var(--font-serif); font-size: 10px;
+    letter-spacing: 6px; text-transform: uppercase;
+    color: rgba(200,168,48,0.85); padding-left: 6px;
+}
+
+.inv-rule { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 22px 0; }
+.inv-rule span { height: 1px; width: 54px; background: linear-gradient(to right, transparent, rgba(200,168,48,0.55)); }
+.inv-rule span:last-child { background: linear-gradient(to left, transparent, rgba(200,168,48,0.55)); }
+.inv-rule i { font-style: normal; font-size: 8px; color: var(--gold-bright); text-shadow: 0 0 10px rgba(255,215,0,0.7); }
+
+.inv-dedication {
+    margin: 0 auto; max-width: 300px;
+    font-family: var(--font-body); font-style: italic;
+    font-size: clamp(16px, 4.4vw, 19px); line-height: 1.7; color: #efe2c2;
+}
+.inv-dedication::before, .inv-dedication::after {
+    content: ''; display: block; width: 34px; height: 1px; margin: 13px auto;
+    background: rgba(200,168,48,0.32);
+}
+
+.inv-date {
+    margin-top: 24px; font-family: var(--font-serif);
+    font-size: 14px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold-bright); padding-left: 3px;
+}
+.inv-meta {
+    margin-top: 14px; display: flex; flex-direction: column; gap: 8px;
+    font-family: var(--font-serif); font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: rgba(240,230,210,0.7); padding-left: 2px;
+}
+.inv-meta .inv-place {
+    font-family: var(--font-body); font-style: italic; font-size: 13px;
+    letter-spacing: 1px; text-transform: none; color: rgba(240,230,210,0.5);
+}
+.inv-meta .inv-dress { color: var(--gold); }
+.inv-meta .inv-note {
+    margin-top: 2px; font-family: var(--font-body); font-style: italic;
+    font-size: 13px; letter-spacing: 0.5px; text-transform: none;
+    color: rgba(240,230,210,0.55);
+}
+
+.inv-punct {
+    margin-top: 20px; font-family: var(--font-body); font-style: italic;
+    font-size: 13px; color: var(--text-faint);
+}
+
+.inv-actions { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+.inv-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 14px 16px; min-height: 48px; border-radius: 4px;
+    cursor: pointer; font-family: var(--font-hud); font-size: 13px;
+    font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+    transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.inv-btn:active { transform: translateY(1px); }
+.inv-btn-primary {
+    border: 1px solid rgba(200,168,48,0.7);
+    color: #f2e2b6;
+    font-family: var(--font-serif); font-size: 12px; letter-spacing: 3px;
+    background: linear-gradient(180deg, rgba(200,168,48,0.13) 0%, rgba(200,168,48,0.04) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 14px rgba(0,0,0,0.35);
+}
+.inv-btn-primary:hover {
+    color: var(--gold-bright);
+    border-color: rgba(200,168,48,0.95);
+    background: rgba(200,168,48,0.18);
+}
+.inv-btn-ghost {
+    border: 1px solid rgba(200,168,48,0.38); color: var(--gold-bright);
+    background: rgba(200,168,48,0.06);
+}
+.inv-btn-ghost:hover { background: rgba(200,168,48,0.14); border-color: rgba(200,168,48,0.6); }
+
+.inv-rsvp-ok, .inv-rsvp-no {
+    font-family: var(--font-serif); font-size: 11px; letter-spacing: 2.5px;
+    text-transform: uppercase; padding: 13px; border-radius: 2px;
+}
+.inv-rsvp-ok { color: #cfe3c3; border: 1px solid rgba(140,180,120,0.35); background: rgba(90,130,70,0.08); }
+.inv-rsvp-no { color: #e0b4b4; border: 1px solid rgba(200,110,110,0.35); background: rgba(150,60,60,0.08); }
+.inv-rsvp-note {
+    font-family: var(--font-body); font-style: italic; font-size: 12px;
+    line-height: 1.55; color: var(--text-faint);
+}
+
+.inv-footer {
+    margin-top: 20px; font-family: var(--font-serif); font-size: 9px;
+    letter-spacing: 5px; text-transform: uppercase;
+    color: rgba(200,168,48,0.45); padding-left: 5px;
+}
+
+.inv-fab {
+    position: fixed; left: 14px; bottom: 80px; z-index: 1400;
+    width: 52px; height: 52px; border-radius: 50%; display: none;
+    align-items: center; justify-content: center; cursor: pointer;
+    background: var(--wood-grain), linear-gradient(160deg, #241708 0%, #0c0805 100%);
+    border: 1px solid rgba(200,168,48,0.55); font-size: 22px;
+    box-shadow: var(--bevel-up), 0 8px 24px rgba(0,0,0,0.6), 0 0 20px rgba(200,168,48,0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.inv-fab:hover {
+    transform: scale(1.06);
+    box-shadow: var(--bevel-up), 0 10px 28px rgba(0,0,0,0.7), 0 0 30px rgba(200,168,48,0.35);
+}
+
+.inv-banner {
+    width: 100%; display: none; align-items: center; gap: 12px;
+    margin-bottom: 18px; padding: 14px 16px; cursor: pointer; text-align: left;
+    border: 1px solid rgba(200,168,48,0.35); border-radius: var(--radius-sm);
+    background: var(--wood-grain), linear-gradient(120deg, rgba(200,168,48,0.14), rgba(107,45,145,0.1) 70%, transparent);
+    box-shadow: var(--bevel-up), 0 8px 22px rgba(0,0,0,0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.inv-banner:hover {
+    transform: translateY(-2px); border-color: rgba(200,168,48,0.6);
+    box-shadow: var(--bevel-up), 0 12px 28px rgba(0,0,0,0.55), 0 0 22px rgba(200,168,48,0.15);
+}
+.inv-banner-icon { font-size: 24px; filter: drop-shadow(0 0 8px rgba(200,168,48,0.5)); }
+.inv-banner-text { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.inv-banner-text strong { font-family: var(--font-serif); font-size: 13px; color: var(--gold-bright); letter-spacing: 0.5px; }
+.inv-banner-text em { font-style: normal; font-size: 12px; color: var(--text-dim); }
+.inv-banner-arrow { color: rgba(200,168,48,0.7); font-size: 20px; line-height: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+    .inv-overlay, .inv-card, .inv-seal, .inv-title, .inv-orn { animation: none !important; }
+    .inv-title { background-position: 0 center; }
+}
+
+@media (max-height: 760px) {
+    .inv-card { padding-top: 26px; padding-bottom: 26px; }
+    .inv-seal { width: 52px; height: 52px; margin-bottom: 12px; }
+    .inv-lead { margin-top: 16px; }
+    .inv-rule { margin: 14px 0; }
+    .inv-dedication { font-size: 16px; line-height: 1.55; }
+    .inv-dedication::before, .inv-dedication::after { margin: 9px auto; }
+    .inv-date { margin-top: 16px; }
+    .inv-meta { margin-top: 10px; gap: 5px; }
+    .inv-punct { margin-top: 12px; }
+    .inv-actions { margin-top: 16px; }
+    .inv-footer { margin-top: 12px; }
+}
+
 @keyframes chipGlow {
     0%, 100% { box-shadow: 0 0 8px rgba(255,215,0,0.4), 0 4px 15px rgba(0,0,0,0.5); border-color: rgba(255,215,0,0.6); }
     50%       { box-shadow: 0 0 25px rgba(255,215,0,0.9), 0 0 50px rgba(255,100,0,0.4), 0 4px 15px rgba(0,0,0,0.5); border-color: #FFD700; }
@@ -923,8 +1174,52 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
             <div id="errorMessage" class="error-message"></div>
         </div>
     </div>
+
+    <!-- INVITACIÓN LA CULPA AWARDS -->
+    <div id="invitacionAwards" class="inv-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="invTitulo" onclick="cerrarInvitacionAwards()">
+        <div class="inv-card" onclick="event.stopPropagation()" tabindex="-1" id="invCard">
+            <button class="inv-x" onclick="cerrarInvitacionAwards()" aria-label="Cerrar invitación">✕</button>
+            <div class="inv-frame" aria-hidden="true"></div>
+            <div class="inv-orn tl" aria-hidden="true">✦</div>
+            <div class="inv-orn tr" aria-hidden="true">✦</div>
+            <div class="inv-orn bl" aria-hidden="true">✦</div>
+            <div class="inv-orn br" aria-hidden="true">✦</div>
+
+            <div class="inv-seal" aria-hidden="true"></div>
+            <div class="inv-eyebrow">LA CULPA</div>
+            <div class="inv-hosts">
+                <span>— 8 REYES —</span>
+                <i>✦</i>
+                <span>— 8 REINAS —</span>
+            </div>
+
+            <p class="inv-lead">tiene el honor de invitar a la<br>ceremonia de entrega de</p>
+            <h2 class="inv-title" id="invTitulo">LA CULPA AWARDS</h2>
+            <div class="inv-edition" id="invEdicion">Edición IV</div>
+
+            <div class="inv-rule" aria-hidden="true"><span></span><i>✦</i><span></span></div>
+
+            <p class="inv-dedication">“Porque La Culpa siempre fue,<br>es y será de Nicole”</p>
+
+            <div class="inv-date" id="invFecha">Martes 8 de diciembre</div>
+            <div class="inv-meta">
+                <span id="invHora">15:00 hs · Recepción</span>
+                <span class="inv-place" id="invLugar">Gaona 2023 · Donde empezó todo</span>
+                <span class="inv-dress" id="invDress">Dress code · Elegante sport</span>
+                <span class="inv-note" id="invNota">Traer muda de ropa cómoda para competencia sorpresa</span>
+            </div>
+
+            <p class="inv-punct">Se ruega puntualidad.</p>
+
+            <div class="inv-actions" id="invRsvp"></div>
+
+            <div class="inv-footer" id="invFooter">LA CULPA AWARDS · IV</div>
+        </div>
+    </div>
+
     <!-- MAIN APP -->
     <div id="mainApp" style="display:none;">
+        <button id="invFab" class="inv-fab" onclick="abrirInvitacionAwards()" title="Ver la invitación" aria-label="Ver la invitación de La Culpa Awards">🎟️</button>
         <div class="header" style="position:relative;overflow:hidden;background:var(--wood-grain),linear-gradient(180deg,#1c130b 0%,#0a0704 100%);">
     <button onclick="logout()" class="btn-stone" style="position:fixed;top:20px;right:20px;z-index:1000;padding:8px 14px;min-height:0;">
         🚪 Cerrar sesión
@@ -1014,6 +1309,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         <!-- AWARDS -->
         <div id="awards" class="content">
             <div class="section-title">🏆 LA CULPA Awards</div>
+            <button id="invAwardsBanner" class="inv-banner" onclick="abrirInvitacionAwards()">
+                <span class="inv-banner-icon">🎟️</span>
+                <span class="inv-banner-text">
+                    <strong>Estás invitado a La Culpa Awards</strong>
+                    <em id="invBannerFecha">Martes 8 de diciembre · 15:00 hs</em>
+                </span>
+                <span class="inv-banner-arrow">›</span>
+            </button>
        <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px;">
     <select id="yearFilter" onchange="renderAwards()" class="btn-stone" style="width:auto;padding:10px 20px;min-height:0;color:var(--gold-bright);">
         <option value="2025" style="background:#0d0a07;color:var(--gold-bright);" selected>2025</option>
@@ -1070,6 +1373,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     SHEET_ID = '161VeGFs7DuavtXRwt0QRgnoObuD-QeNDnfXnJvlESZE';
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxn8ucNE9W7VTG3-f7yr7aYtwan_9AJXrqCe1TYCzV2ylaRYITVnO1a5BofYzM7Tr246g/exec';
     const ADMIN_EMAIL = 'tomascimmino@gmail.com';
+
+    // Invitación La Culpa Awards.
+    // activa:false => solo la ven el admin y quien abra con ?invitacion=1
+    const INVITACION_AWARDS = {
+        activa: false,
+        anio: 2026,
+        mes: 12,
+        dia: 8,
+        hora: '15:00 hs',
+        lugar: 'Gaona 2023 · Donde empezó todo',
+        dressCode: 'Elegante sport',
+        nota: 'Traer muda de ropa cómoda para competencia sorpresa',
+        cancion: 'https://github.com/tomascimmino/la-culpa-app/releases/download/v1.0-music/La.cola.contra.la.pared.-.INEDITO.-.LA.CULPA.mp3',
+        edicion: 'IV',
+        claveVista: 'culpaInvitacionAwardsVista_v1'
+    };
+
     const CULPOSOS_HOSTS = ['Pastor Obligado 849', 'Gaona 2023', 'Wernicke 2845','Corregidores 1075','Ruiz y Directorio','Sarmiento 2475','Ada Elflein 2518', 'Perón 640', 'Antony Malaver 157', 'Bonorino 82', 'Otro lugar'];
     const CATEGORIAS = ['Comida','Salida','Cumpleaños','Entrenamiento','Otro'];
     const NOMBRES_MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -1290,11 +1610,14 @@ function puedeConfirmarJuntada(j) {
         document.getElementById('mainApp').style.display = 'block';
         loadData();
         setTimeout(sincronizarTokenSiPermitido, 3000);
+        setTimeout(() => esperarFinSplash(quizasMostrarInvitacion), 400);
     }
 
     function logout() {
         localStorage.removeItem('culpaUserEmail');
         currentUser = null;
+        if (invitacionAbierta) cerrarInvitacionAwards(false);
+        refrescarUIInvitacion();
         document.getElementById('loginScreen').style.display = 'flex';
         document.getElementById('mainApp').style.display = 'none';
         document.getElementById('emailInput').value = '';
@@ -2659,10 +2982,32 @@ const col = (p => p>=90?'#4CAF50':p>=75?'#8BC34A':p>=60?'#FFD700':p>=45?'#FF9800
             </div>`;
     }
 
-    function cerrarModalConfirmar() { document.getElementById('modalConfirmar').style.display = 'none'; }
+    function cerrarModalConfirmar() {
+        const modal = document.getElementById('modalConfirmar');
+        modal.style.display = 'none';
+        modal.style.zIndex = '';
+        const idx = window.proximaJuntadaIndex;
+        if (idx != null && juntadasData[idx] && juntadasData[idx]._previewAwards) {
+            juntadasData.splice(idx, 1);
+            window.proximaJuntadaIndex = null;
+        }
+        refrescarInvitacionSiAbierta();
+    }
 
     async function confirmarAsistencia(asistira) {
         const msg = document.getElementById('mensajeConfirmacion');
+        const jActual = juntadasData[window.proximaJuntadaIndex];
+        if (jActual && jActual._previewAwards) {
+            const usuario = getUsuarioActual();
+            if (!usuario) return;
+            const valor = asistira ? 'TRUE' : 'FALSE';
+            jActual[usuario.Nombre] = valor;
+            window._awardsPreviewResp = valor;
+            msg.style.display = 'block';
+            msg.innerHTML = '<div style="color:#4CAF50;font-weight:bold;">✅ Confirmación guardada</div>';
+            setTimeout(() => abrirModalConfirmar(window.proximaJuntadaIndex), 600);
+            return;
+        }
         msg.style.display='block'; msg.innerHTML='<div style="color:#FFD700;">⏳ Guardando...</div>';
         try {
             const r = await fetch(APPS_SCRIPT_URL, { method:'POST', body:JSON.stringify({ email:currentUser, fila:window.proximaJuntadaIndex+2, asistira, valor: asistira ? 1 : 2 }) });
@@ -4097,6 +4442,230 @@ async function cargarComentarios(destinatario) {
         } catch { alert('❌ Error de conexión'); }
     }
 
+    // ── INVITACIÓN LA CULPA AWARDS ─────────────────────────────
+    let invitacionAbierta = false;
+
+    function esPreviewLocal() {
+        return location.protocol === 'file:' ||
+            /^(localhost|127\.0\.0\.1|0\.0\.0\.0|::1|\[::1\])$/.test(location.hostname);
+    }
+
+    function esPreviewInvitacion() {
+        return esPreviewLocal() || new URLSearchParams(location.search).has('invitacion');
+    }
+
+    function invitacionHabilitada() {
+        if (INVITACION_AWARDS.activa) return true;
+        if (currentUser && currentUser === ADMIN_EMAIL) return true;
+        return esPreviewInvitacion();
+    }
+
+    function textoFechaAwards() {
+        const f = new Date(INVITACION_AWARDS.anio, INVITACION_AWARDS.mes - 1, INVITACION_AWARDS.dia);
+        const dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+        const txt = `${dias[f.getDay()]} ${f.getDate()} de ${NOMBRES_MESES[f.getMonth()].toLowerCase()}`;
+        return txt.charAt(0).toUpperCase() + txt.slice(1);
+    }
+
+    function hidratarInvitacion() {
+        const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+        const fecha = textoFechaAwards();
+        set('invFecha', fecha);
+        set('invHora', `${INVITACION_AWARDS.hora} · Recepción`);
+        set('invLugar', INVITACION_AWARDS.lugar);
+        set('invDress', `Dress code · ${INVITACION_AWARDS.dressCode}`);
+        const nota = document.getElementById('invNota');
+        if (nota) {
+            nota.textContent = INVITACION_AWARDS.nota || '';
+            nota.style.display = INVITACION_AWARDS.nota ? '' : 'none';
+        }
+        set('invEdicion', `Edición ${INVITACION_AWARDS.edicion}`);
+        set('invFooter', `LA CULPA AWARDS · ${INVITACION_AWARDS.edicion}`);
+        set('invBannerFecha', `${fecha} · ${INVITACION_AWARDS.hora}`);
+    }
+
+    function getJuntadaAwards() {
+        const lista = Array.isArray(juntadasData) ? juntadasData : [];
+        const esOchoDic = (j, conAnio) => {
+            const f = parseFecha(j && j.Fecha);
+            if (!f) return false;
+            if (f.getDate() !== INVITACION_AWARDS.dia || (f.getMonth() + 1) !== INVITACION_AWARDS.mes) return false;
+            return conAnio ? f.getFullYear() === INVITACION_AWARDS.anio : true;
+        };
+        let i = lista.findIndex(j => esOchoDic(j, true));
+        if (i !== -1) return i;
+        i = lista.findIndex(j => esOchoDic(j, false) && /award|premio|gala/i.test(String(j.Descripción || j.Descripcion || '')));
+        if (i !== -1) return i;
+        i = lista.findIndex(j => esOchoDic(j, false));
+        if (i !== -1) return i;
+        return esPreviewInvitacion() ? -2 : -1; // -2 = juntada demo de preview
+    }
+
+    function renderInvitacionRSVP() {
+        const cont = document.getElementById('invRsvp');
+        if (!cont) return;
+        if (!currentUser) {
+            cont.innerHTML = '';
+            cont.style.display = 'none';
+            return;
+        }
+        cont.style.display = '';
+        const idx = getJuntadaAwards();
+        if (idx === -1) {
+            cont.innerHTML = `<div class="inv-rsvp-note">La juntada de los Awards todavía no está cargada. Cuando la suban a la app, vas a poder confirmar desde acá.</div>
+                <button class="inv-btn inv-btn-ghost" onclick="irAJuntadasDesdeInvitacion()">Ver juntadas</button>`;
+            return;
+        }
+        let miVal = null;
+        if (idx === -2) {
+            miVal = window._awardsPreviewResp || null;
+        } else {
+            const j = juntadasData[idx];
+            const usuario = getUsuarioActual();
+            miVal = usuario ? j[usuario.Nombre] : null;
+        }
+        if (esConfirmadoPositivo(miVal)) {
+            cont.innerHTML = `<div class="inv-rsvp-ok">Asistencia confirmada</div>
+                <button class="inv-btn inv-btn-ghost" onclick="confirmarInvitacion()">Cambiar respuesta</button>`;
+        } else if (esConfirmadoNegativo(miVal)) {
+            cont.innerHTML = `<div class="inv-rsvp-no">Dijiste que no vas</div>
+                <button class="inv-btn inv-btn-ghost" onclick="confirmarInvitacion()">Cambiar respuesta</button>`;
+        } else {
+            cont.innerHTML = `<button class="inv-btn inv-btn-primary" onclick="confirmarInvitacion()">Confirmar asistencia</button>`;
+        }
+    }
+
+    function irAJuntadasDesdeInvitacion() {
+        cerrarInvitacionAwards();
+        showTab('juntadas', document.querySelectorAll('.tab')[2]);
+    }
+
+    function crearJuntadaDemoAwards() {
+        const usuario = getUsuarioActual();
+        const demo = {
+            Fecha: `${String(INVITACION_AWARDS.dia).padStart(2,'0')}/${String(INVITACION_AWARDS.mes).padStart(2,'0')}/${INVITACION_AWARDS.anio}`,
+            Hora: INVITACION_AWARDS.hora.replace(' hs', ''),
+            'Descripción': `La Culpa Awards · Edición ${INVITACION_AWARDS.edicion}`,
+            Host: INVITACION_AWARDS.lugar,
+            'N° Culposos': '0',
+            _previewAwards: true
+        };
+        if (usuario && window._awardsPreviewResp) demo[usuario.Nombre] = window._awardsPreviewResp;
+        return demo;
+    }
+
+    function confirmarInvitacion() {
+        const idx = getJuntadaAwards();
+        if (idx === -1) return;
+        const modal = document.getElementById('modalConfirmar');
+        if (modal) modal.style.zIndex = '10100';
+        let index = idx;
+        if (idx === -2) {
+            juntadasData.push(crearJuntadaDemoAwards());
+            index = juntadasData.length - 1;
+        }
+        abrirModalConfirmar(index);
+    }
+
+    let invitacionAudio = null;
+
+    function reproducirMusicaInvitacion() {
+        if (!INVITACION_AWARDS.cancion) return;
+        try {
+            if (!invitacionAudio) {
+                invitacionAudio = new Audio(INVITACION_AWARDS.cancion);
+                invitacionAudio.preload = 'auto';
+                invitacionAudio.loop = false;
+            }
+            const playerHome = document.getElementById('player');
+            if (playerHome && !playerHome.paused) {
+                playerHome.pause();
+                const btn = document.getElementById('playBtn');
+                if (btn) btn.textContent = '▶';
+                const vin = document.getElementById('vinylDisc');
+                if (vin) vin.classList.remove('playing');
+            }
+            invitacionAudio.currentTime = 0;
+            invitacionAudio.volume = 0.45;
+            const p = invitacionAudio.play();
+            if (p && p.catch) p.catch(() => {});
+        } catch (e) {}
+    }
+
+    function detenerMusicaInvitacion() {
+        if (!invitacionAudio) return;
+        try { invitacionAudio.pause(); invitacionAudio.currentTime = 0; } catch (e) {}
+    }
+
+    function abrirInvitacionAwards() {
+        if (!invitacionHabilitada()) return;
+        const ov = document.getElementById('invitacionAwards');
+        if (!ov) return;
+        hidratarInvitacion();
+        renderInvitacionRSVP();
+        ov.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        invitacionAbierta = true;
+        const fab = document.getElementById('invFab');
+        if (fab) fab.style.display = 'none';
+        reproducirMusicaInvitacion();
+    }
+
+    function cerrarInvitacionAwards(marcarVista = true) {
+        const ov = document.getElementById('invitacionAwards');
+        if (!ov) return;
+        ov.style.display = 'none';
+        document.body.style.overflow = '';
+        invitacionAbierta = false;
+        detenerMusicaInvitacion();
+        const preview = esPreviewInvitacion();
+        const esAdmin = currentUser === ADMIN_EMAIL;
+        if (marcarVista && !preview && !esAdmin) localStorage.setItem(INVITACION_AWARDS.claveVista, '1');
+        refrescarUIInvitacion();
+    }
+
+    function refrescarUIInvitacion() {
+        const habilitada = invitacionHabilitada();
+        const fab = document.getElementById('invFab');
+        if (fab) fab.style.display = (habilitada && currentUser && !invitacionAbierta) ? 'flex' : 'none';
+        const banner = document.getElementById('invAwardsBanner');
+        if (banner) banner.style.display = habilitada ? 'flex' : 'none';
+    }
+
+    function refrescarInvitacionSiAbierta() {
+        if (invitacionAbierta) renderInvitacionRSVP();
+    }
+
+    function quizasMostrarInvitacion() {
+        refrescarUIInvitacion();
+        if (!invitacionHabilitada()) return;
+        const preview = esPreviewInvitacion();
+        const esAdmin = currentUser === ADMIN_EMAIL;
+        if (preview || esAdmin || localStorage.getItem(INVITACION_AWARDS.claveVista) !== '1') {
+            abrirInvitacionAwards();
+        }
+    }
+
+    function esperarFinSplash(cb) {
+        const splash = document.getElementById('splashScreen');
+        if (!splash || splash.style.display === 'none') return cb();
+        let intentos = 0;
+        const t = setInterval(() => {
+            intentos++;
+            if (splash.style.display === 'none' || intentos > 40) {
+                clearInterval(t);
+                cb();
+            }
+        }, 200);
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key !== 'Escape' || !invitacionAbierta) return;
+        const modal = document.getElementById('modalConfirmar');
+        if (modal && modal.style.display === 'flex') return;
+        cerrarInvitacionAwards();
+    });
+
     window.onload = function() {
     initFirebase();
     setTimeout(() => {
@@ -4106,6 +4675,10 @@ async function cargarComentarios(destinatario) {
     }, 3200);
         const saved = localStorage.getItem('culpaUserEmail');
         if (saved) { document.getElementById('emailInput').value=saved; login(); }
+        // Preview de la invitación sin login: localhost o ?invitacion=1
+        if (esPreviewInvitacion()) {
+            setTimeout(() => esperarFinSplash(quizasMostrarInvitacion), 400);
+        }
     };
 </script>
     
@@ -4728,6 +5301,7 @@ const _origLoadData2 = loadData;
 loadData = async function() {
   await _origLoadData2.apply(this, arguments);
   initBdayWidget();
+  refrescarInvitacionSiAbierta();
 };
 initBdayWidget();
 </script>

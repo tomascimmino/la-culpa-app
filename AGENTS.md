@@ -55,6 +55,10 @@ Key anchor functions (grep these; approximate lines):
   `abrirModalSubirFoto` (2564), `procesarSubirFotoLink` (2628), `enviarPropuesta` (2718).
 - Ranking/profile/awards: `renderRanking` (2159), `renderPerfilCulposo` (2753),
   `renderHostPanel` (2826), `verPerfilCulposo` (2845), `renderAwards` (2854).
+- Invitation/Awards gala: `INVITACION_AWARDS` (config near `ADMIN_EMAIL`),
+  `invitacionHabilitada`, `getJuntadaAwards`, `renderInvitacionRSVP`,
+  `abrirInvitacionAwards` / `cerrarInvitacionAwards`, `quizasMostrarInvitacion`
+  (all just before `window.onload`). Auto-opens from `login()`.
 - Calculator: `agregarGasto`/`renderGastos`/`calcularDivision`/`compartirResultado`
   (2877–3057).
 - Laws/Cónclave: `cargarLeyes` (3093), `cargarConclave` (3116),
