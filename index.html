@@ -1515,45 +1515,6 @@ window.juntadasAsistenteActivo = null;
     function tieneQuorum(j) {
         return parseInt(j['N° Culposos'] || j['N Culposos'] || '0') >= 4;
     }
-
-window.anioActivo = new Date().getFullYear();
-
-function juntadasOficialesDelAnio(anio) {
-    return juntadasData.filter(j => {
-        const f = parseFecha(j.Fecha);
-        if (!f || !tieneQuorum(j)) return false;
-        const tieneFoto = j['Foto Juntada'] || j['Foto juntada'];
-        if (!(tieneFoto || ventanaConfirmacionCerrada(f))) return false;
-        return anio === 'hist' || f.getFullYear() === anio;
-    });
-}
-
-function aniosDisponibles() {
-    const actual = new Date().getFullYear();
-    const set = new Set([actual]);
-    juntadasData.forEach(j => {
-        const f = parseFecha(j.Fecha);
-        if (f && f.getFullYear() <= actual) set.add(f.getFullYear());
-    });
-    return [...set].sort((a, b) => b - a);
-}
-
-function cambiarAnio(v) {
-    window.anioActivo = v;
-    renderRanking();
-}
-
-function selectorAnioHTML() {
-    const btn = (valor, label) => {
-        const activo = window.anioActivo === valor;
-        const arg = valor === 'hist' ? "'hist'" : valor;
-        return '<button onclick="cambiarAnio(' + arg + ')" style="padding:5px 14px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer;border:1.5px solid ' + (activo ? '#FFD700' : 'rgba(200,168,48,0.3)') + ';background:' + (activo ? 'var(--wood-grain)' : 'rgba(255,255,255,0.04)') + ';color:' + (activo ? '#FFD700' : 'var(--text-dim)') + ';">' + label + '</button>';
-    };
-    return '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">'
-        + aniosDisponibles().map(a => btn(a, a)).join('')
-        + btn('hist', '🏛️ Histórico') + '</div>';
-}
-    
     function getUsuarioActual() {
         return culpososData.find(c => c.Email && c.Email.toLowerCase() === currentUser);
     }
@@ -2657,16 +2618,8 @@ async function eliminarPost(postId) {
     // FIN MURO
     // ═══════════════════════════════════════
 
-      function renderRanking() {
-        const anio = window.anioActivo;
-        const oficiales = anio === 'hist' ? null : juntadasOficialesDelAnio(anio);
-        const base = culpososData.map(c => {
-            if (!oficiales) return c;
-            const total = oficiales.length;
-            const asist = oficiales.filter(j => esConfirmadoPositivo(j[c.Nombre])).length;
-            return { ...c, Asistencias: asist, 'Total Juntadas': total, Porcentaje: total ? (asist / total * 100) : 0 };
-        });
-        const sorted = base.sort((a,b) => parseFloat(b.Porcentaje)-parseFloat(a.Porcentaje) || parseFloat(b.Asistencias)-parseFloat(a.Asistencias));
+    function renderRanking() {
+        const sorted = [...culpososData].sort((a,b) => parseFloat(b.Porcentaje)-parseFloat(a.Porcentaje));
         const html = sorted.map((c, i) => {
             const pct = parseFloat(c.Porcentaje).toFixed(0);
             const foto = FOTOS[c.Nombre] || '';
@@ -2695,7 +2648,7 @@ const col = (p => p>=90?'#4CAF50':p>=75?'#8BC34A':p>=60?'#FFD700':p>=45?'#FF9800
                 <div class="rank-percentage" style="color:${col}">${pct}%</div>
             </div>`;
         }).join('');
-        const vacio = (oficiales && oficiales.length === 0)             ? '<div style="text-align:center;color:rgba(255,255,255,0.5);font-size:13px;margin-bottom:14px;">Todavía no hay juntadas en ' + anio + '. ¡Que arranque el año! 👑</div>' : '';         document.getElementById('rankingList').innerHTML = selectorAnioHTML() + vacio + html;
+        document.getElementById('rankingList').innerHTML = html;
     }
 
     function renderJuntadas() {
