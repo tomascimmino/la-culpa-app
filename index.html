@@ -333,7 +333,8 @@ body {
             color: var(--text); font-size: 14px;
             box-shadow: var(--bevel-down);
         }
-        .form-select option { background: #0d0a07; color: var(--text); }
+        .form-select { font-family: var(--font-serif); font-size: 13px; letter-spacing: 1px; }
+.form-select option { background: #0d0a07; color: var(--text); font-family: var(--font-serif); }
         /* Selector de meses — ocultar scrollbar */
         .mes-selector::-webkit-scrollbar { display: none; }
         .mes-selector { -ms-overflow-style: none; scrollbar-width: none; }
@@ -1319,7 +1320,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
             </button>
        <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px;">
     <select id="yearFilter" onchange="renderAwards()" class="btn-stone" style="width:auto;padding:10px 20px;min-height:0;color:var(--gold-bright);">
-        <option value="2025" style="background:#0d0a07;color:var(--gold-bright);" selected>2025</option>
+        <option value="2026" style="background:#0d0a07;color:var(--gold-bright);" selected>2026</option>
+<option value="2025" style="background:#0d0a07;color:var(--gold-bright);">2025</option>
         <option value="2024" style="background:#0d0a07;color:var(--gold-bright);">2024</option>
         <option value="2023" style="background:#0d0a07;color:var(--gold-bright);">2023</option>
     </select>
@@ -1486,6 +1488,64 @@ async function subirFotoImgur(file) {
 }
 
     let currentUser = null;
+    window.anioJuntadas = new Date().getFullYear();
+
+    function juntadasOficialesDelAnio(anio) {
+    return juntadasData.filter(j => {
+        const f = parseFecha(j.Fecha);
+        if (!f || !tieneQuorum(j)) return false;
+        const tieneFoto = j['Foto Juntada'] || j['Foto juntada'];
+        if (!(tieneFoto || ventanaConfirmacionCerrada(f))) return false;
+        return anio === 'hist' || f.getFullYear() === anio;
+    });
+}
+
+function statsDelAnio(c) {
+    if (window.anioJuntadas === 'hist') return c;
+    const of = juntadasOficialesDelAnio(window.anioJuntadas);
+    const asist = of.filter(j => esConfirmadoPositivo(j[c.Nombre])).length;
+    return { ...c, Asistencias: asist, 'Total Juntadas': of.length, Porcentaje: of.length ? (asist / of.length * 100) : 0 };
+}
+
+function selectorAnioSoloHTML() {
+    const a = window.anioJuntadas;
+    return '<select onchange="elegirAnioJuntadas(this.value)" class="form-select" style="margin-bottom:14px;color:var(--gold-bright);font-weight:bold;">'
+        + aniosDisponibles().map(y => '<option value="' + y + '"' + (a === y ? ' selected' : '') + '>' + y + '</option>').join('')
+        + '<option value="hist"' + (a === 'hist' ? ' selected' : '') + '>🏛️ Histórico</option></select>';
+}
+
+function aniosDisponibles() {
+    const actual = new Date().getFullYear();
+    const set = new Set([actual]);
+    juntadasData.forEach(j => {
+        const f = parseFecha(j.Fecha);
+        if (f && f.getFullYear() <= actual) set.add(f.getFullYear());
+    });
+    return [...set].sort((a, b) => b - a);
+}
+
+function elegirAnioJuntadas(v) {
+    setTimeout(() => { renderRanking(); renderPerfil(); }, 0);
+    window.anioJuntadas = (v === 'hist') ? 'hist' : parseInt(v, 10);
+    window.juntadasDesde = '';
+    window.juntadasHasta = '';
+    window.juntadasVerMas = false;
+    renderJuntadas();
+}
+
+function elegirMesJuntadas(desde) {
+    if (!desde) {
+        window.juntadasDesde = '';
+        window.juntadasHasta = '';
+    } else {
+        const [y, m] = desde.split('-').map(Number);
+        const ultimo = new Date(y, m, 0).getDate();
+        window.juntadasDesde = desde;
+        window.juntadasHasta = y + '-' + String(m).padStart(2, '0') + '-' + ultimo;
+    }
+    window.juntadasVerMas = false;
+    renderJuntadas();
+}
     let juntadasData = [];
     let culpososData = [];
     let premiosData  = [];
@@ -1776,13 +1836,16 @@ function avHTML(nombre) {
             proximaIndex   = juntadasFuturas[0].i;
         }
 
-        document.getElementById('totalJuntadas').textContent = juntadasOficiales.length;
+        const anioHome = new Date().getFullYear();
+        const oficialesAnio = juntadasOficiales.filter(j => parseFecha(j.Fecha).getFullYear() === anioHome);
+        const pasadasAnio = juntadasPasadas.filter(j => parseFecha(j.Fecha).getFullYear() === anioHome);
+        document.getElementById('totalJuntadas').textContent = oficialesAnio.length;
 
         const usuario = getUsuarioActual();
         if (usuario) {
             let asistidas = 0;
-            juntadasPasadas.forEach(j => { if (esConfirmadoPositivo(j[usuario.Nombre])) asistidas++; });
-            const pct = juntadasPasadas.length > 0 ? Math.round((asistidas/juntadasPasadas.length)*100) : 0;
+            pasadasAnio.forEach(j => { if (esConfirmadoPositivo(j[usuario.Nombre])) asistidas++; });
+            const pct = pasadasAnio.length > 0 ? Math.round((asistidas/pasadasAnio.length)*100) : 0;
             let col = '#f44336';
             if (pct>=90) col='#4CAF50'; else if (pct>=70) col='#8BC34A'; else if (pct>=40) col='#FF9800';
             document.getElementById('totalCulposos').innerHTML = `<span style="color:${col}">${pct}%</span>`;
@@ -2619,7 +2682,8 @@ async function eliminarPost(postId) {
     // ═══════════════════════════════════════
 
     function renderRanking() {
-        const sorted = [...culpososData].sort((a,b) => parseFloat(b.Porcentaje)-parseFloat(a.Porcentaje));
+        const sorted = culpososData.map(statsDelAnio).sort((a,b) => parseFloat(b.Porcentaje)-parseFloat(a.Porcentaje) || parseFloat(b.Asistencias)-parseFloat(a.Asistencias));
+
         const html = sorted.map((c, i) => {
             const pct = parseFloat(c.Porcentaje).toFixed(0);
             const foto = FOTOS[c.Nombre] || '';
@@ -2648,7 +2712,7 @@ const col = (p => p>=90?'#4CAF50':p>=75?'#8BC34A':p>=60?'#FFD700':p>=45?'#FF9800
                 <div class="rank-percentage" style="color:${col}">${pct}%</div>
             </div>`;
         }).join('');
-        document.getElementById('rankingList').innerHTML = html;
+        document.getElementById('rankingList').innerHTML = selectorAnioSoloHTML() + html;
     }
 
     function renderJuntadas() {
@@ -2664,7 +2728,7 @@ const col = (p => p>=90?'#4CAF50':p>=75?'#8BC34A':p>=60?'#FFD700':p>=45?'#FF9800
     
     // Incluir si tiene foto (y quorum) o si la fecha ya pasó (y quorum)
     return (tieneFoto && tieneQuorum(j)) || (ventanaConfirmacionCerrada(f) && tieneQuorum(j));
-}).slice().sort((a, b) => parseFecha(b.Fecha) - parseFecha(a.Fecha));
+}).filter(j => window.anioJuntadas === 'hist' || parseFecha(j.Fecha).getFullYear() === window.anioJuntadas).slice().sort((a, b) => parseFecha(b.Fecha) - parseFecha(a.Fecha));
     let totalBannerHTML = '';
     if (nombreUsuario && pasadas.length > 0) {
         const asistTot = pasadas.filter(j => esConfirmadoPositivo(j[nombreUsuario])).length;
@@ -2709,7 +2773,18 @@ const col = (p => p>=90?'#4CAF50':p>=75?'#8BC34A':p>=60?'#FFD700':p>=45?'#FF9800
         botonesmes += '<button onclick="window.juntadasDesde=\'' + op.desde + '\';window.juntadasHasta=\'' + op.hasta + '\';window.juntadasVerMas=false;renderJuntadas()" style="padding:5px 12px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer;border:1.5px solid ' + (activo?'#FFD700':'rgba(200,168,48,0.3)') + ';background:' + (activo?'var(--wood-grain)':'rgba(255,255,255,0.04)') + ';color:' + (activo?'#FFD700':'var(--text-dim)') + ';">' + op.label + '</button>';
     });
 
-    const selectorHTML = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">' + botonesmes + '</div>';
+        const anioSel = window.anioJuntadas;
+    const optAnios = aniosDisponibles().map(a => '<option value="' + a + '"' + (anioSel === a ? ' selected' : '') + '>' + a + '</option>').join('')
+        + '<option value="hist"' + (anioSel === 'hist' ? ' selected' : '') + '>🏛️ Histórico</option>';
+    const optMeses = '<option value="">' + (anioSel === 'hist' ? 'Todo el histórico' : 'Todo el año') + '</option>' + mesesVistos.map(op => {
+        const [yy, mm] = op.desde.split('-').map(Number);
+        const cant = pasadas.filter(j => { const f = parseFecha(j.Fecha); return f.getFullYear() === yy && f.getMonth() === mm - 1; }).length;
+        return '<option value="' + op.desde + '"' + (window.juntadasDesde === op.desde ? ' selected' : '') + '>' + op.label + (anioSel === 'hist' ? ' ' + yy : '') + ' (' + cant + ')</option>';
+    }).join('');
+    const selectorHTML = '<div style="display:flex;gap:10px;margin-bottom:14px;">'
+        + '<select onchange="elegirAnioJuntadas(this.value)" class="form-select" style="flex:1;color:var(--gold-bright);font-weight:bold;">' + optAnios + '</select>'
+        + '<select onchange="elegirMesJuntadas(this.value)" class="form-select" style="flex:1.4;">' + optMeses + '</select>'
+        + '</div>';
     const limite = window.juntadasVerMas ? filtradas.length : 10;
     const mostradas = filtradas.slice(0, limite);
 
@@ -3241,7 +3316,8 @@ function editarBio() {
 
     function renderPerfilCulposo(nombreCulposo) {
         const esMio = !nombreCulposo;
-        const usuario = esMio ? getUsuarioActual() : culpososData.find(c=>c.Nombre===nombreCulposo);
+        const usuarioBase = esMio ? getUsuarioActual() : culpososData.find(c=>c.Nombre===nombreCulposo);
+        const usuario = usuarioBase ? statsDelAnio(usuarioBase) : usuarioBase;
         if (!usuario) { document.getElementById('perfilData').innerHTML=`<div class="card"><p style="color:rgba(255,255,255,0.7);">No se encontró el perfil.</p></div>`; return; }
         const pct = parseFloat(usuario.Porcentaje).toFixed(0);
         const isPerfecto = pct==100;
@@ -4455,6 +4531,7 @@ async function cargarComentarios(destinatario) {
     }
 
     function invitacionHabilitada() {
+        return false;
         if (INVITACION_AWARDS.activa) return true;
         if (currentUser && currentUser === ADMIN_EMAIL) return true;
         return esPreviewInvitacion();
