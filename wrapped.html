@@ -55,9 +55,7 @@ const images=[
   I+'OE43gc2.jpeg',I+'NcEJZA6.png',I+'y09Q06w.jpeg',I+'ZuWYFmb.jpeg'
 ];
 const media=[
-  {url:'media/gloria.mp4',type:'video'},
-  {url:R+'YamiSafdie.LaCulpa.mp3',type:'audio'},
-  {url:R+'Seis.Reinas.mpeg',type:'audio'}
+  {url:'media/gloria.mp4',type:'video'}
 ];
 const bar=document.getElementById('bar');
 const percent=document.getElementById('percent');
@@ -74,7 +72,7 @@ const total=images.length+media.length;
 
 function update(label){
   completed++;
-  const pct=Math.round(completed/total*100);
+  const pct=Math.min(100,Math.round(completed/total*100));
   bar.style.width=pct+'%';
   percent.textContent=pct+'%';
   detail.textContent=label;
@@ -82,15 +80,25 @@ function update(label){
 function loadImage(url){
   return new Promise((resolve,reject)=>{
     const img=new Image();
-    img.onload=async()=>{
-      try{if(img.decode) await img.decode();update('Fotos y recuerdos listos...');resolve();}
-      catch(e){update('Fotos y recuerdos listos...');resolve();}
+    let settled=false;
+    const ready=async()=>{
+      if(settled)return;
+      settled=true;
+      try{if(img.decode) await img.decode();}catch(e){}
+      update('Fotos y recuerdos listos...');
+      resolve();
     };
-    img.onerror=()=>reject(url);
+    img.onload=ready;
+    img.onerror=()=>{
+      if(settled)return;
+      settled=true;
+      reject(url);
+    };
     img.src=url;
-    if(img.complete&&img.naturalWidth) img.onload();
+    if(img.complete&&img.naturalWidth) ready();
   });
 }
+  
 function loadMedia(item){
   return new Promise((resolve,reject)=>{
     const el=document.createElement(item.type);
