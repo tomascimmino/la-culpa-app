@@ -1277,6 +1277,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   <span id="duration">0:00</span>
 </div>
 </div>          
+<div class="panel-wood" onclick="abrirWrapped()" style="padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;cursor:pointer;border-left:3px solid var(--gold);">
+  <div style="font-size:30px;">🎞️</div>
+  <div style="flex:1;"><div style="font-family:var(--font-serif);color:var(--gold-bright);font-size:14px;font-weight:700;letter-spacing:1px;">LA CULPA WRAPPED 2026</div><div style="color:var(--text-dim);font-size:12px;">Mirá cómo fue tu año</div></div>
+  <div style="color:var(--gold);font-size:20px;">›</div>
+</div>
 <div id="bdayHomeCardContainer"></div> <div id="ultimasJuntadas" class="loading"><div class="spinner"></div>Cargando juntadas...</div>
         </div>
         <!-- RANKING -->
@@ -1327,7 +1332,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     </select>
     <div id="driveLinkInline"></div>
 </div>
-                
+
+<button onclick="location.href='wrapped.html?u='+encodeURIComponent(getUsuarioActual()?.Nombre||'TOTO')" style="display:block;margin:0 auto 16px;padding:12px 28px;background:transparent;border:1px solid var(--gold-bright);color:var(--gold-bright);border-radius:4px;">✨ VER MI WRAPPED 2026</button>                
             <div id="awardsList" class="loading"><div class="spinner"></div>Cargando premios...</div>
         </div>
 
@@ -1489,6 +1495,62 @@ async function subirFotoImgur(file) {
 
     let currentUser = null;
     window.anioJuntadas = new Date().getFullYear();
+    const WRAPPED_CFG = { anio: 2026, mejorMomentoBuscar: 'inglaterra' };
+
+function calcularWrapped(anio) {
+    anio = anio || WRAPPED_CFG.anio;
+    const oficiales = juntadasOficialesDelAnio(anio).slice().sort((a, b) => parseFecha(a.Fecha) - parseFecha(b.Fecha));
+
+    const personas = culpososData.map(c => {
+        let asist = 0, sinResp = 0, abst = 0, racha = 0, mejor = 0;
+        oficiales.forEach(j => {
+            const v = j[c.Nombre];
+            if (esConfirmadoPositivo(v)) { asist++; racha++; if (racha > mejor) mejor = racha; }
+            else { racha = 0; if (esConfirmadoNegativo(v)) abst++; else sinResp++; }
+        });
+        return { nombre: c.Nombre, asist, sinResp, abst, mejorRacha: mejor };
+    });
+    const top = campo => {
+        const max = personas.length ? Math.max(...personas.map(p => p[campo])) : 0;
+        return { valor: max, nombres: personas.filter(p => p[campo] === max).map(p => p.nombre) };
+    };
+
+    const hosts = {};
+    oficiales.forEach(j => {
+        const h = (j.Host || '').trim();
+        if (!h || h === 'Sin guarida' || h === 'Otro lugar') return;
+        hosts[h] = (hosts[h] || 0) + 1;
+    });
+    const hostTop = Object.entries(hosts).sort((a, b) => b[1] - a[1])[0];
+
+    const porMes = {};
+    oficiales.forEach(j => { const m = parseFecha(j.Fecha).getMonth(); porMes[m] = (porMes[m] || 0) + 1; });
+    const mesTop = Object.entries(porMes).sort((a, b) => b[1] - a[1])[0];
+
+    const buscar = (WRAPPED_CFG.mejorMomentoBuscar || '').toLowerCase();
+    const delAnio = juntadasData.filter(j => { const f = parseFecha(j.Fecha); return f && f.getFullYear() === anio; });
+    const mm = buscar ? delAnio.find(j => String(j['Descripción'] || j.Descripcion || '').toLowerCase().includes(buscar)) : null;
+
+    const oro = (premiosData || []).find(p => p.Año == anio && p.Terna && p.Terna.toUpperCase().includes('CULPOSO DE ORO'));
+
+    const canciones = (typeof reproData !== 'undefined' && reproData.canciones)
+        ? reproData.canciones.slice().sort((a, b) => Number(b.reproducciones) - Number(a.reproducciones)) : [];
+
+    return {
+        anio,
+        totalJuntadas: oficiales.length,
+        personas,
+        masAsistente: top('asist'),
+        fantasma: top('sinResp'),
+        masAbstenciones: top('abst'),
+        mejorRacha: top('mejorRacha'),
+        guarida: hostTop ? { nombre: getGuarida(hostTop[0]), cantidad: hostTop[1] } : null,
+        mesTop: mesTop ? { mes: NOMBRES_MESES[Number(mesTop[0])], cantidad: mesTop[1] } : null,
+        mejorMomento: mm ? { desc: mm['Descripción'] || mm.Descripcion, fecha: mm.Fecha, foto: mm['Foto Juntada'] || mm['Foto juntada'] || '' } : null,
+        oro: oro ? oro.Ganador : null,
+        cancion: canciones[0] ? { nombre: canciones[0].cancion, reproducciones: Number(canciones[0].reproducciones) } : null
+    };
+}
 
     function juntadasOficialesDelAnio(anio) {
     return juntadasData.filter(j => {
@@ -2018,7 +2080,18 @@ function avHTML(nombre) {
             feedHTML;
     } 
 
-    function toggleAgendaItem(id) {
+    function abrirWrapped() {
+    const u = getUsuarioActual();
+    const ov = document.createElement('div');
+    ov.id = 'wrappedOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:10200;background:#070504;';
+    ov.innerHTML = '<iframe src="wrapped.html?u=' + encodeURIComponent(u ? u.Nombre : '') + '" allow="autoplay" style="width:100%;height:100%;border:0;"></iframe>'
+        + '<button onclick="cerrarWrapped()" class="btn-stone" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 22px);right:12px;min-height:0;padding:6px 12px;z-index:10201;">✕</button>';
+    document.body.appendChild(ov);
+}
+function cerrarWrapped() { const o = document.getElementById('wrappedOverlay'); if (o) o.remove(); }
+
+function toggleAgendaItem(id) {
         const el = document.getElementById(id);
         if (!el) return;
         el.style.display = el.style.display === 'none' ? 'block' : 'none';
