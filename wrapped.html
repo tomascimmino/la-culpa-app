@@ -99,7 +99,7 @@ const win=rank.slice(Math.max(0,pos-3),Math.min(rank.length,pos+2)).map(p=>`<div
 
 const S=[
 {h:`<div class="mini">LA CULPA</div><div class="big">WRAPPED</div><div class="rule"></div><button class="btn">EMPEZAR</button>`},
-{h:`<div class="mini">8 REYES · 8 REINAS</div><div class="logo">WRAPPED</div><div class="big">2026</div><p class="p">Un año entero de juntadas, rachas y cuentas que no cierran.</p>`},
+{h:`<div class="mini">8 REYES · 8 REINAS</div><div class="logo">WRAPPED</div><div class="big">2026</div><p class="p">Un año entero de juntadas, rachas y emociones.</p>`},
 {h:`<p class="p">Este año nos juntamos</p><div class="num" data-n="${TOT}">0</div><div class="t">veces</div>`},
 {h:`<p class="p">El mes más culposo fue</p><div class="big shine">JULIO</div><div class="t">10 juntadas</div>${grid(M.julio)}`},
 {h:`<p class="p">El mes menos culposo fue</p><div class="big">AGOSTO</div><div class="num" style="font-size:72px" data-n="2">0</div><div class="t">juntadas</div><p class="p">Necesitábamos vacaciones XD</p>${grid(M.agosto)}`},
@@ -108,7 +108,7 @@ const S=[
 {h:`<p class="p">La guarida favorita fue</p><div class="big">PERÓN 640</div><div class="rule"></div><p class="p">CUIDADO CON EL PISO FLOTANTE, POR FAVOR.</p>`},
 {h:`<div class="num" style="font-size:64px" data-n="${TOT}">0</div><div class="t">JUNTADAS ES MUCHO…</div><div class="rule"></div><div class="big hid" style="font-size:28px" data-t="1600">${f1(TOT/12)} POR MES</div><div class="big hid" style="font-size:28px" data-t="2900">${f1(TOT/52)} POR SEMANA</div><div class="big shine hid" style="font-size:28px" data-t="4300">UNA CADA ${Math.round(8760/TOT)} HORAS</div>`},
 {c:'tension',h:`<div class="t">Hemos vivido momentos de tensión…</div><div class="rule"></div>${ph(M.cena,'🍖🔥')}<p class="p">Cena Racing 2: Pastor post partido en el Cir…</p>`},
-{h:`<p class="p">Pero también hubo gloria.</p><div class="pic">${vid(M.gloria,'🇦🇷⚽')}</div><div class="t">Semis del Mundial</div><p class="mini">GLORIA</p>`},
+{h:`<p class="p">Pero también hubo gloria.</p><div class="pic">${vid(M.gloria,'🇦🇷⚽')}</div><div class="t">Semis del Mundial / La Tombo Campeón </div><p class="mini">GLORIA</p>`},
 {h:`<p class="p">Tu mejor racha del año</p><div class="num" data-n="${me.r}">0</div><div class="t">juntadas seguidas sin faltar</div><p class="mini">${long===me?'¡Y LA MÁS LARGA DEL GRUPO!':`LA MÁS LARGA: ${long.n} · ${long.r}`}</p>`},
 {c:'ghost',h:`<div style="font-size:54px;animation:float 3s ease-in-out infinite">👻</div><p class="p">El fantasma del año fue…</p><div class="hid" data-t="1800">${av(ghost.n,'lg')}<div class="big">${ghost.n}</div></div><p class="p hid" data-t="3200">No fue capaz ni de avisar si venía en ${ghost.v} juntadas… FLOJO.</p><div style="font-size:40px" class="hid" data-t="4200">👻👻👻</div>`},
 {h:`<div style="font-size:60px;animation:float 3s ease-in-out infinite">🎶</div><div class="t">Este año también tuvimos mucha música culposa…</div><p class="p hid" data-t="2300">y hubo una que no pudimos dejar de escuchar.</p>`},
