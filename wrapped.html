@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Culpa Wrapped 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@900&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070504;--gold:#C8A830;--gold2:#FFD700;--text:#f0e6d2;--dim:rgba(240,230,210,.62);--red:#C41E3A;color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'EB Garamond',Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:relative;height:100%;max-width:440px;margin:0 auto;overflow:hidden;cursor:pointer;background:radial-gradient(ellipse 90% 50% at 50% 0%,rgba(200,168,48,.16),transparent 60%),radial-gradient(ellipse 80% 40% at 50% 110%,rgba(107,45,145,.28),transparent 65%),var(--bg)}
+.bars{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:14px;right:14px;display:flex;gap:2px;z-index:5}
+.bars i{flex:1;height:3px;border-radius:2px;background:rgba(240,230,210,.18)}
+.bars i.on{background:var(--gold)}
+.s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 26px 56px;gap:12px;animation:fade .5s ease both}
+.s>*{animation:up .8s cubic-bezier(.2,.8,.3,1) both}
+.s>*:nth-child(2){animation-delay:.2s}.s>*:nth-child(3){animation-delay:.45s}.s>*:nth-child(4){animation-delay:.7s}.s>*:nth-child(5){animation-delay:.95s}.s>*:nth-child(6){animation-delay:1.2s}
+.s>.hid{animation:none}
+.s>.zoom{animation:zoom 1.1s cubic-bezier(.2,.8,.3,1) .2s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes zoom{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes shine{0%,100%{text-shadow:0 0 30px rgba(255,215,0,.4)}50%{text-shadow:0 0 70px rgba(255,215,0,.95),0 0 120px rgba(255,215,0,.5)}}
+.s.tension{background:radial-gradient(ellipse 90% 60% at 50% 40%,rgba(196,30,58,.28),transparent 70%)}
+.s.oro{background:radial-gradient(ellipse 80% 55% at 50% 40%,rgba(255,215,0,.3),transparent 70%)}
+.s.ghost{background:radial-gradient(ellipse 80% 55% at 50% 40%,rgba(140,160,255,.2),transparent 70%)}
+.logo{font-family:'Cinzel Decorative',serif;font-weight:900;font-size:clamp(42px,13vw,58px);letter-spacing:5px;background:linear-gradient(180deg,#FFE566,#C8A830 55%,#8A6E1A);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 22px rgba(200,168,48,.4))}
+.num{font-family:'Cinzel Decorative',serif;font-weight:900;font-size:clamp(84px,28vw,128px);line-height:1;color:var(--gold2);text-shadow:0 0 50px rgba(255,215,0,.35)}
+.t{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(18px,5.6vw,25px);color:var(--text);letter-spacing:2px;line-height:1.3}
+.big{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(32px,10.5vw,46px);letter-spacing:4px;color:var(--gold2);text-shadow:0 0 36px rgba(255,215,0,.4);line-height:1.1}
+.big.shine{animation:shine 2s ease-in-out infinite}
+.p{font-size:19px;line-height:1.45;color:var(--dim);font-style:italic;max-width:310px}
+.mini{font-family:'Cinzel',serif;font-size:12px;letter-spacing:3px;color:var(--gold)}
+.rule{width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.hid{opacity:0;transform:scale(.8);transition:opacity .7s,transform .7s}
+.hid.show{opacity:1;transform:none}
+.x{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:4px}
+.hid.show.x,.x{opacity:.35;transition:opacity .6s}
+.vinyl{width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,#0a0704 0 14%,var(--gold) 15% 17%,#1c130b 18% 40%,#2a1a0e 41% 43%,#120b07 44% 100%);border:2px solid var(--gold);box-shadow:0 0 40px rgba(200,168,48,.35);animation:spin 5s linear infinite}
+.pic{width:min(280px,72vw);aspect-ratio:4/3;border-radius:6px;border:1px solid var(--gold);background:linear-gradient(135deg,#2a1a0e,#120b07);display:flex;align-items:center;justify-content:center;font-size:54px;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 30px rgba(200,168,48,.15);overflow:hidden}
+.pic img,.pic video{width:100%;height:100%;object-fit:cover;display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(290px,76vw)}
+.grid .pic{width:100%;aspect-ratio:1;font-size:34px}
+.grid figcaption{margin-top:4px;font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;color:var(--gold);line-height:1.3}
+.hint{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);left:0;right:0;text-align:center;font-family:'Cinzel',serif;font-size:10px;letter-spacing:4px;color:rgba(200,168,48,.4);z-index:5;pointer-events:none}
+.btn{margin-top:10px;padding:13px 30px;background:transparent;border:1px solid var(--gold);color:var(--gold2);font-family:'Cinzel',serif;font-size:13px;letter-spacing:3px;border-radius:3px;cursor:pointer;animation:beat 2.4s ease-in-out infinite}
+.av{display:block;width:34px;height:34px;border-radius:50%;background:#2a1a0e center top/cover;border:1px solid rgba(200,168,48,.45);flex-shrink:0}
+.av.lg{width:110px;height:110px;border:3px solid var(--gold2);margin:0 auto 8px;box-shadow:0 0 40px rgba(255,215,0,.45)}
+.rk{width:min(320px,84vw);display:flex;flex-direction:column;gap:8px}
+.rk div{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;font-family:'Cinzel',serif;font-size:14px;color:var(--text);background:linear-gradient(160deg,#1a1109,#0a0704);border:1px solid rgba(200,168,48,.14);opacity:.6}
+.rk b{width:22px;text-align:right;color:var(--gold2);font-size:17px}
+.rk span{flex:1;text-align:left;font-weight:700;letter-spacing:1px}
+.rk em{font-style:normal;color:var(--gold2);font-weight:700}
+.rk div.me{opacity:1;border-color:var(--gold2);transform:scale(1.07);box-shadow:0 0 30px rgba(255,215,0,.4)}
+.rk u{text-decoration:none;text-align:center;color:var(--gold);letter-spacing:6px;opacity:.5;background:none;border:0;padding:0}
+@media (prefers-reduced-motion:reduce){*,.s>*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="bars"></div><div class="hint">TOCÁ PARA SEGUIR</div></div>
+<script>
+/* ===== DATOS: reemplazar TOT y P con lo que genera la consola de la app =====
+   n=nombre, a=asistencias, r=mejor racha (juntadas seguidas ASISTIDAS), v=sin responder, k=1 si es rey */
+const TOT=58;
+const P=[
+ {n:'TOTI',a:52,r:15,v:0,k:1},{n:'TOTO',a:53,r:25,v:2,k:1},{n:'CAAMAÑO',a:54,r:29,v:1,k:1},
+ {n:'RAMA',a:41,r:13,v:11,k:1},{n:'ZABALA',a:50,r:20,v:2,k:1},{n:'SANTI',a:33,r:5,v:16,k:1},
+ {n:'MATEO',a:32,r:5,v:18,k:1},{n:'TIRRI',a:47,r:10,v:8,k:1},{n:'CATA',a:44,r:13,v:8,k:0},
+ {n:'LOLA',a:31,r:7,v:22,k:0},{n:'SAMI',a:37,r:11,v:16,k:0},{n:'LEILA',a:49,r:15,v:3,k:0},
+ {n:'JULI',a:37,r:8,v:16,k:0},{n:'MANU',a:50,r:17,v:3,k:0},{n:'MATU',a:19,r:4,v:29,k:0}
+];
+const I='https://i.imgur.com/';
+const FOT={TOTO:I+'Y8NOVgH.png','CAAMAÑO':I+'7E7f3Xy.png',RAMA:I+'8hsqIL8.png',ZABALA:I+'IsgSjm9.png',SANTI:I+'iXHdIVT.png',MATEO:I+'MY6KbRq.png',TIRRI:I+'biqacxq.png',TOTI:I+'fOVTNio.png',CATA:I+'jhme4wb.png',LOLA:I+'qTP4eT2.png',SAMI:I+'HP41gaP.png',LEILA:I+'wcf3be4.png',JULI:I+'cn779x3.png',MANU:I+'BzDK66B.png',MATU:I+'gNabdVm.png'};
+const FAKE='TOTO';
+/* ===== MEDIA (vacío = placeholder). fondo = música de todo el Wrapped; audio = canción más escuchada ===== */
+const R='https://github.com/tomascimmino/la-culpa-app/releases/download/v1.0-music/';
+const M={
+ julio:[[I+'3QutDmB.jpeg','CUMPLE CATA'],[I+'0c8QS8L.jpeg','LOCRO ft. CORREGIDORES'],[I+'Y6kdAwX.jpeg','ARGENTINA - INGLATERRA'],[I+'LHh5Yt4.jpeg','CUMPLE MATEO']],
+ agosto:[[I+'OE43gc2.jpeg','CUMPLE TIRRI'],[I+'NcEJZA6.png','ÑOQUIS EN CJ']],
+ cena:I+'y09Q06w.jpeg',grupo:I+'ZuWYFmb.jpeg',
+ gloria:'media/gloria.mp4',fondo:R+'YamiSafdie.LaCulpa.mp3',audio:R+'Seis.Reinas.mpeg'
+};
+const ME=(new URLSearchParams(location.search).get('u')||'TOTO').toUpperCase();
+
+const rank=[...P].sort((a,b)=>b.a-a.a), me=P.find(p=>p.n===ME)||rank[1], pos=rank.indexOf(me)+1;
+const best=rank[0], ghost=P.filter(p=>p.k).sort((a,b)=>b.v-a.v)[0], long=[...P].sort((a,b)=>b.r-a.r)[0];
+const pc=p=>Math.round(p.a/TOT*100), f1=x=>x.toFixed(1).replace('.',',');
+const img=(s,e)=>s?`<img src="${s}" alt="">`:e;
+const ph=(s,e)=>`<div class="pic">${img(s,e)}</div>`;
+const vid=(s,e)=>s?`<video src="${s}" autoplay muted loop playsinline></video>`:e;
+const av=(n,c='')=>`<i class="av ${c}" style="background-image:url(${FOT[n]||''})"></i>`;
+const grid=l=>`<div class="grid">${l.map(([s,c])=>`<figure>${ph(s,'📸')}<figcaption>${c}</figcaption></figure>`).join('')}</div>`;
+const win=rank.slice(Math.max(0,pos-3),Math.min(rank.length,pos+2)).map(p=>`<div class="${p===me?'me':''}"><b>${rank.indexOf(p)+1}</b>${av(p.n)}<span>${p.n}</span><em>${pc(p)}%</em></div>`).join('');
+
+const S=[
+{h:`<div class="mini">LA CULPA</div><div class="big">WRAPPED</div><div class="rule"></div><button class="btn">EMPEZAR</button>`},
+{h:`<div class="mini">8 REYES · 8 REINAS</div><div class="logo">WRAPPED</div><div class="big">2026</div><p class="p">Un año entero de juntadas, rachas y cuentas que no cierran.</p>`},
+{h:`<p class="p">Este año nos juntamos</p><div class="num" data-n="${TOT}">0</div><div class="t">veces</div>`},
+{h:`<p class="p">El mes más culposo fue</p><div class="big shine">JULIO</div><div class="t">10 juntadas</div>${grid(M.julio)}`},
+{h:`<p class="p">El mes menos culposo fue</p><div class="big">AGOSTO</div><div class="num" style="font-size:72px" data-n="2">0</div><div class="t">juntadas</div><p class="p">Necesitábamos vacaciones XD</p>${grid(M.agosto)}`},
+{h:`<p class="p">Este año asististe a</p><div class="num" data-n="${me.a}">0</div><div class="t">juntadas</div><p class="p hid" data-t="1800">eso es el</p><div class="big shine hid" data-t="2500">${pc(me)}% DEL TOTAL</div>`},
+{h:`<p class="p">¿Y en qué lugar te deja eso…?</p><div class="rk zoom">${win}</div><div class="big shine hid" data-t="2600">QUEDASTE EN EL LUGAR ${pos}</div>`},
+{h:`<p class="p">La guarida favorita fue</p><div class="big">PERÓN 640</div><div class="rule"></div><p class="p">CUIDADO CON EL PISO FLOTANTE, POR FAVOR.</p>`},
+{h:`<div class="num" style="font-size:64px" data-n="${TOT}">0</div><div class="t">JUNTADAS ES MUCHO…</div><div class="rule"></div><div class="big hid" style="font-size:28px" data-t="1600">${f1(TOT/12)} POR MES</div><div class="big hid" style="font-size:28px" data-t="2900">${f1(TOT/52)} POR SEMANA</div><div class="big shine hid" style="font-size:28px" data-t="4300">UNA CADA ${Math.round(8760/TOT)} HORAS</div>`},
+{c:'tension',h:`<div class="t">Hemos vivido momentos de tensión…</div><div class="rule"></div>${ph(M.cena,'🍖🔥')}<p class="p">Cena Racing 2: Pastor post partido en el Cir…</p>`},
+{h:`<p class="p">Pero también hubo gloria.</p><div class="pic">${vid(M.gloria,'🇦🇷⚽')}</div><div class="t">Semis del Mundial</div><p class="mini">GLORIA</p>`},
+{h:`<p class="p">Tu mejor racha del año</p><div class="num" data-n="${me.r}">0</div><div class="t">juntadas seguidas sin faltar</div><p class="mini">${long===me?'¡Y LA MÁS LARGA DEL GRUPO!':`LA MÁS LARGA: ${long.n} · ${long.r}`}</p>`},
+{c:'ghost',h:`<div style="font-size:54px;animation:float 3s ease-in-out infinite">👻</div><p class="p">El fantasma del año fue…</p><div class="hid" data-t="1800">${av(ghost.n,'lg')}<div class="big">${ghost.n}</div></div><p class="p hid" data-t="3200">No fue capaz ni de avisar si venía en ${ghost.v} juntadas… FLOJO.</p><div style="font-size:40px" class="hid" data-t="4200">👻👻👻</div>`},
+{h:`<div style="font-size:60px;animation:float 3s ease-in-out infinite">🎶</div><div class="t">Este año también tuvimos mucha música culposa…</div><p class="p hid" data-t="2300">y hubo una que no pudimos dejar de escuchar.</p>`},
+{on:()=>cancion(),
+ h:`<p class="p">La canción más escuchada</p><div class="vinyl"></div><div class="t hid" data-t="1500">SEIS REINAS</div><div class="num" style="font-size:64px" data-n="173">0</div><p class="mini">REPRODUCCIONES</p>`},
+{on:()=>t(aplausos,5100),
+ h:`<p class="p">El asistente del año, con ${best.a} asistencias…</p><div class="t hid" data-t="1800">un ${pc(best)}% del total</div><p class="p hid" data-t="3400">fue…</p><div class="hid" data-t="5000" data-x="8000"><div class="big">🥇 ${FAKE} 🥇</div><div style="font-size:34px">👏👏👏</div></div><div class="t hid" data-t="8000" style="color:var(--red)">LAMENTABLEMENTE FALSO</div><div class="hid" data-t="9400">${av(best.n,'lg')}<div class="big shine">${best.n}</div></div>`},
+{c:'oro',h:`<div class="t">Y ahora, el premio más importante del año…</div><p class="p hid" data-t="2300">el que todos quieren y solo uno se lleva.</p>`},
+{c:'oro',on:()=>cancion(1800),h:`<div style="font-size:70px;animation:float 3s ease-in-out infinite">🏆</div><div class="mini">CULPOSO DE ORO 2026</div><div class="hid" data-t="1800">${av('TOTO','lg')}<div class="big shine">TOTO</div></div><p class="p hid" data-t="3200">NUESTRO ARAGON! La corona del año tiene dueño.</p>`},
+{h:`<div class="logo">GRACIAS</div>${ph(M.grupo,'👑')}<p class="p">Que 2027 nos encuentre a todos en la mesa.</p><button class="btn" onclick="event.stopPropagation();go(0)">VER DE NUEVO</button>`}
+];
+let i=-1,T=[],aud,bg;
+function t(f,ms){T.push(setTimeout(f,ms))}
+/* Arranca muteada dentro del toque (si no, el celu la bloquea) y se escucha a los ms indicados */
+function cancion(ms=0){
+ aud=new Audio(M.audio);aud.muted=ms>0;aud.play().catch(()=>{});
+ const sonar=()=>{if(bg)bg.pause();if(ms)aud.currentTime=0;aud.muted=false};
+ ms?t(sonar,ms):sonar();
+}
+function aplausos(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),n=c.sampleRate*2.4,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.min(1,k/5000)*Math.pow(1-k/n,1.2)*(Math.random()<.02?3:.3);const s=c.createBufferSource(),f=c.createBiquadFilter();s.buffer=b;f.type='bandpass';f.frequency.value=2200;f.Q.value=.6;s.connect(f);f.connect(c.destination);s.start()}catch(e){}}
+function count(){document.querySelectorAll('[data-n]').forEach(e=>{const n=+e.dataset.n,t0=performance.now();(function f(now){const p=Math.min((now-t0)/1300,1);e.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)})}
+function go(n){
+ if(n<0||n>=S.length)return;
+ T.forEach(clearTimeout);T=[];if(aud){aud.pause();aud=null}i=n;
+ if(n===0&&bg){bg.pause();bg=null}
+ if(n===1&&M.fondo&&!bg){bg=new Audio(M.fondo);bg.loop=true;bg.volume=.5;bg.play().catch(()=>{})}
+ if(bg&&bg.paused)bg.play().catch(()=>{});
+ const old=app.querySelector('.s');if(old)old.remove();
+ const d=document.createElement('div');d.className='s '+(S[n].c||'');d.innerHTML=S[n].h;
+ app.appendChild(d);
+ app.querySelector('.bars').innerHTML=S.map((_,k)=>'<i class="'+(k<=i?'on':'')+'"></i>').join('');
+ count();
+ d.querySelectorAll('[data-t]').forEach(e=>{t(()=>e.classList.add('show'),+e.dataset.t);if(e.dataset.x)t(()=>e.classList.add('x'),+e.dataset.x)});
+ if(S[n].on)S[n].on(d);
+}
+const app=document.getElementById('app');
+app.addEventListener('click',e=>{go(e.clientX-app.getBoundingClientRect().left<app.clientWidth*.3?i-1:i+1)});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+go(0);
+</script>
+</body>
+</html>
