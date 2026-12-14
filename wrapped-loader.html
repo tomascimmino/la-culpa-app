@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070504">
+<title>La Culpa Wrapped 2026 · Preparando</title>
+<style>
+:root{--bg:#070504;--gold:#C8A830;--gold2:#FFD700;--text:#f0e6d2;--dim:rgba(240,230,210,.62)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:Georgia,serif;overflow:hidden}
+#loader{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 26px;background:
+radial-gradient(ellipse 90% 50% at 50% 0%,rgba(200,168,48,.16),transparent 60%),
+radial-gradient(ellipse 80% 40% at 50% 110%,rgba(107,45,145,.28),transparent 65%),var(--bg)}
+.brand{font-family:Georgia,serif;font-weight:900;font-size:clamp(38px,12vw,56px);letter-spacing:4px;line-height:1.1;background:linear-gradient(180deg,#FFE566,#C8A830 55%,#8A6E1A);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 4px 22px rgba(200,168,48,.18)}
+.year{font-family:Georgia,serif;font-weight:900;font-size:clamp(30px,9vw,42px);letter-spacing:5px;color:var(--gold2);margin-top:8px}
+.subtitle{font-size:17px;line-height:1.45;font-style:italic;color:var(--text);max-width:330px;margin:24px 0 8px}
+.medals{font-size:34px;letter-spacing:8px;margin:5px 0 28px;filter:drop-shadow(0 0 12px rgba(255,215,0,.25))}
+.status{font-family:Georgia,serif;font-size:12px;letter-spacing:3px;color:var(--gold);margin-bottom:14px}
+.track{width:min(320px,82vw);height:6px;border-radius:10px;background:rgba(200,168,48,.2);overflow:hidden;border:1px solid rgba(200,168,48,.25)}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#8A6E1A,#FFD700);transition:width .2s ease}
+#percent{font-family:Georgia,serif;font-size:12px;letter-spacing:2px;color:var(--gold2);margin-top:12px}
+#detail{font-size:13px;color:var(--dim);font-style:italic;margin-top:12px;min-height:20px}
+#enter{display:none;margin-top:25px;padding:13px 30px;background:transparent;border:1px solid var(--gold);color:var(--gold2);font-family:Georgia,serif;font-size:13px;letter-spacing:3px;border-radius:3px;cursor:pointer}
+#error{display:none;margin-top:18px;color:#e9a0a0;font-size:13px;max-width:320px;line-height:1.4}
+#retry{display:none;margin-top:12px;padding:10px 20px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font-family:Georgia,serif;letter-spacing:2px}
+#wrapped{position:fixed;inset:0;width:100%;height:100%;border:0;background:#070504;display:none}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div class="brand">LA CULPA</div>
+  <div class="year">WRAPPED 2026</div>
+  <p class="subtitle">¿Se pensaron que LA CULPA APP no iba a tener premios?</p>
+  <div class="medals" aria-label="Medallas">🏅🏅🏅</div>
+  <div class="status" id="status">PREPARANDO LA EXPERIENCIA...</div>
+  <div class="track"><div id="bar"></div></div>
+  <div id="percent">0%</div>
+  <div id="detail">Cargando recuerdos...</div>
+  <button id="enter">ENTRAR AL WRAPPED</button>
+  <div id="error"></div>
+  <button id="retry">REINTENTAR CARGA</button>
+</div>
+<iframe id="wrapped" title="La Culpa Wrapped 2026"></iframe>
+<script>
+const I='https://i.imgur.com/';
+const R='https://github.com/tomascimmino/la-culpa-app/releases/download/v1.0-music/';
+const images=[
+  I+'Y8NOVgH.png',I+'7E7f3Xy.png',I+'8hsqIL8.png',I+'IsgSjm9.png',
+  I+'iXHdIVT.png',I+'MY6KbRq.png',I+'biqacxq.png',I+'fOVTNio.png',
+  I+'jhme4wb.png',I+'qTP4eT2.png',I+'HP41gaP.png',I+'wcf3be4.png',
+  I+'cn779x3.png',I+'BzDK66B.png',I+'gNabdVm.png',
+  I+'3QutDmB.jpeg',I+'0c8QS8L.jpeg',I+'Y6kdAwX.jpeg',I+'LHh5Yt4.jpeg',
+  I+'OE43gc2.jpeg',I+'NcEJZA6.png',I+'y09Q06w.jpeg',I+'ZuWYFmb.jpeg'
+];
+const media=[
+  {url:'media/gloria.mp4',type:'video'},
+  {url:R+'YamiSafdie.LaCulpa.mp3',type:'audio'},
+  {url:R+'Seis.Reinas.mpeg',type:'audio'}
+];
+const bar=document.getElementById('bar');
+const percent=document.getElementById('percent');
+const detail=document.getElementById('detail');
+const status=document.getElementById('status');
+const enter=document.getElementById('enter');
+const errorBox=document.getElementById('error');
+const retry=document.getElementById('retry');
+const loader=document.getElementById('loader');
+const frame=document.getElementById('wrapped');
+let failed=[];
+let completed=0;
+const total=images.length+media.length;
+
+function update(label){
+  completed++;
+  const pct=Math.round(completed/total*100);
+  bar.style.width=pct+'%';
+  percent.textContent=pct+'%';
+  detail.textContent=label;
+}
+function loadImage(url){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=async()=>{
+      try{if(img.decode) await img.decode();update('Fotos y recuerdos listos...');resolve();}
+      catch(e){update('Fotos y recuerdos listos...');resolve();}
+    };
+    img.onerror=()=>reject(url);
+    img.src=url;
+    if(img.complete&&img.naturalWidth) img.onload();
+  });
+}
+function loadMedia(item){
+  return new Promise((resolve,reject)=>{
+    const el=document.createElement(item.type);
+    el.preload='auto';
+    el.muted=true;
+    const ready=()=>{
+      cleanup();
+      update(item.type==='video'?'Video preparado...':'Música preparada...');
+      resolve();
+    };
+    const fail=()=>{cleanup();reject(item.url);};
+    const cleanup=()=>{
+      el.removeEventListener('canplaythrough',ready);
+      el.removeEventListener('loadeddata',fallback);
+      el.removeEventListener('error',fail);
+    };
+    const fallback=()=>{
+      if(el.readyState>=3) ready();
+    };
+    el.addEventListener('canplaythrough',ready,{once:true});
+    el.addEventListener('loadeddata',fallback,{once:true});
+    el.addEventListener('error',fail,{once:true});
+    el.src=item.url;
+    el.load();
+    if(el.readyState>=4) ready();
+  });
+}
+async function prepare(){
+  completed=0;failed=[];
+  bar.style.width='0%';percent.textContent='0%';
+  enter.style.display='none';errorBox.style.display='none';retry.style.display='none';
+  status.textContent='PREPARANDO LA EXPERIENCIA...';
+  detail.textContent='Cargando recuerdos...';
+  const jobs=[
+    ...images.map(url=>loadImage(url)),
+    ...media.map(item=>loadMedia(item))
+  ];
+  const results=await Promise.allSettled(jobs);
+  results.forEach((r)=>{if(r.status==='rejected')failed.push(r.reason);});
+  if(failed.length){
+    status.textContent='NO SE PUDO CARGAR TODO';
+    detail.textContent=`${total-failed.length} de ${total} recursos listos`;
+    errorBox.textContent='Algunos archivos no respondieron. Revisá la conexión y reintentá para que el Wrapped se vea como corresponde.';
+    errorBox.style.display='block';retry.style.display='inline-block';
+    return;
+  }
+  bar.style.width='100%';percent.textContent='100%';
+  status.textContent='¡TODO LISTO!';
+  detail.textContent='Los recuerdos ya están preparados.';
+  enter.style.display='inline-block';
+}
+function openWrapped(){
+  const params=window.location.search||'';
+  frame.src='wrapped.html'+params;
+  frame.style.display='block';
+  loader.style.display='none';
+}
+enter.addEventListener('click',openWrapped);
+retry.addEventListener('click',prepare);
+prepare();
+</script>
+</body>
+</html>
