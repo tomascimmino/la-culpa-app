@@ -1326,7 +1326,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
        <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px;">
     <select id="yearFilter" onchange="renderAwards()" class="btn-stone" style="width:auto;padding:10px 20px;min-height:0;color:var(--gold-bright);">
         <option value="2026" style="background:#0d0a07;color:var(--gold-bright);" selected>2026</option>
-<option value="2025" style="background:#0d0a07;color:var(--gold-bright);">2025</option>
+        <option value="2025" style="background:#0d0a07;color:var(--gold-bright);">2025</option>
         <option value="2024" style="background:#0d0a07;color:var(--gold-bright);">2024</option>
         <option value="2023" style="background:#0d0a07;color:var(--gold-bright);">2023</option>
     </select>
@@ -3503,6 +3503,7 @@ ${rachaCard}
 const driveLinks = {
     '2024': 'https://drive.google.com/drive/folders/1tFNvAYajjXgLRXpnuyMM2oe5M8fA__Wb?usp=sharing',
     '2025': 'https://drive.google.com/drive/folders/1o-b0n-iwafgcYfPq9_r_PzT0lI-eHeXc?usp=sharing'
+    '2026': 'https://drive.google.com/drive/folders/1Ly1fQWNb-BIVj-nAjyc5Fb5EJMHxYUzj?usp=sharing'
 };
 document.getElementById('driveLinkInline').innerHTML = driveLinks[year]
     ? `<a href="${driveLinks[year]}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;background:rgba(66,133,244,0.15);border:1.5px solid #4285F4;color:#4285F4;font-size:12px;font-weight:bold;text-decoration:none;">📁 Fotos LCA ${year}</a>`
